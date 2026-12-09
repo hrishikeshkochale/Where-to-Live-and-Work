@@ -1,0 +1,43 @@
+{
+  "oews": {
+    "release": "May 2025",
+    "publisher": "U.S. Bureau of Labor Statistics",
+    "metros": 387,
+    "occupations": 818,
+    "rows": 137974,
+    "top_code": 239200
+  },
+  "rpp": {
+    "year": 2024,
+    "publisher": "U.S. Bureau of Economic Analysis"
+  },
+  "zillow": {
+    "publisher": "Zillow Research",
+    "home_value": {
+      "month": "2026-10-31",
+      "us_latest": 364288.4498953655,
+      "us_2024_avg": 357864.1338358415
+    },
+    "rent": {
+      "month": "2026-10-31",
+      "us_latest": 1913.2933578962177,
+      "us_2024_avg": 1809.9010944087659
+    },
+    "metros_matched": 382
+  },
+  "excluded_metros": [
+    "Aguadilla, PR",
+    "Arecibo, PR",
+    "Guayama, PR",
+    "Mayaguez, PR",
+    "Ponce, PR",
+    "San Juan-Bayamon-Caguas, PR"
+  ],
+  "inputs": {
+    "MARPP.zip": "5dbf2e6ac2af222cc9abc205586c9b480344d89392752eb689c3ec823a34c83e",
+    "Metro_zhvi_uc_sfrcondo_tier_0.33_0.67_sm_sa_month.csv": "3c46d2ca278c39a3d6d90ae369fa8178eda73587b4a1f4147db308f55ebd42a1",
+    "Metro_zori_uc_sfrcondomfr_sm_month.csv": "a02ae5e8abaa692f411276fe75714c5148cae0a09cdaa687638241a86b212036",
+    "oesm25ma.zip": "cc3e6fa80edf64ab8fd0e8a6472ef1b513a6bcaef2f5018e9649c485793b0b99",
+    "oesm25nat.zip": "b5855a37f3e03e779f6fbf173d3bbc94aeeff33426aef32fa95ce6d025bab1af"
+  }
+}
