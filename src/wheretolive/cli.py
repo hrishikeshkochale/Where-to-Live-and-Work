@@ -16,7 +16,7 @@ import sys
 
 import pandas as pd
 
-from . import compare
+from . import compare, forecast
 from . import dataset as data
 
 SORT_CHOICES = ["real_take_home", "score", "p50", "jobs", "lq", "rent_to_income", "price_to_income", "price_index",
@@ -71,6 +71,14 @@ def cmd_compare(a: argparse.Namespace) -> None:
                       f"The same rank in "
                       f"{c.destination.name} pays about {money(offer.match.salary)}, "
                       f"{pct(offer.vs_today)} in spending power versus today.")
+            proj = forecast.project(dest, soc)
+            if proj is not None:
+                print(f"Outlook: about {money(proj.median)} by May {proj.year} at the national pace of "
+                      f"{proj.pace:.1%} a year (likely {money(proj.low)} to {money(proj.high)}).")
+            jobs = forecast.job_outlook(soc)
+            if jobs is not None:
+                print(f"BLS projects U.S. jobs in this occupation to change {jobs['growth_pct']:+.1f}% from 2025 "
+                      f"to 2035.")
         else:
             print(f"BLS publishes no pay estimate for {title} in {c.destination.name}.")
 
@@ -163,6 +171,8 @@ def cmd_occupations(a: argparse.Namespace) -> None:
     out = df[["soc", "title", "us_median", "us_jobs", "metros"]].copy()
     out["us_median"] = out["us_median"].map(money)
     out["us_jobs"] = out["us_jobs"].map(lambda v: f"{int(v):,}")
+    growth = data.projections()["growth_pct"]
+    out["jobs_2025_35"] = out["soc"].map(lambda s: "n/a" if s not in growth.index else f"{growth[s]:+.1f}%")
     print(out.to_string(index=False))
 
 

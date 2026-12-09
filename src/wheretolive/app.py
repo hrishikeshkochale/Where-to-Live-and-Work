@@ -12,7 +12,7 @@ import streamlit as st
 # Hosted copies (for example Streamlit Community Cloud) run this file without installing the package.
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from wheretolive import compare, costs  # noqa: E402
+from wheretolive import compare, costs, forecast  # noqa: E402
 from wheretolive import dataset as data  # noqa: E402
 from wheretolive.taxes import params as tax_params  # noqa: E402
 
@@ -140,6 +140,32 @@ def pay_range_chart(row: pd.Series, needed: float, median_label: str) -> go.Figu
     return fig
 
 
+def outlook_chart(hist: pd.DataFrame | None, proj: forecast.Projection, place: str) -> go.Figure:
+    fig = go.Figure()
+    if hist is not None:
+        fig.add_trace(go.Scatter(x=hist.index, y=hist["us"], mode="lines+markers", name="U.S. median",
+                                 line=dict(color=INK_2, width=2, dash="dot"), marker=dict(size=7),
+                                 hovertemplate="U.S., May %{x}: %{y:$,.0f}<extra></extra>"))
+        fig.add_trace(go.Scatter(x=hist.index, y=hist["metro"], mode="lines+markers", name=f"{place} median",
+                                 line=dict(color=BLUE[4], width=3), marker=dict(size=8),
+                                 hovertemplate=f"{place}, May %{{x}}: %{{y:$,.0f}}<extra></extra>"))
+    fig.add_trace(go.Scatter(x=[proj.base_year, proj.year], y=[proj.base, proj.median], mode="lines",
+                             line=dict(color=BLUE[4], width=2, dash="dash"), hoverinfo="skip", showlegend=False))
+    fig.add_trace(go.Scatter(
+        x=[proj.year], y=[proj.median], mode="markers", name=f"May {proj.year} projection",
+        marker=dict(color=BLUE[4], size=11, symbol="diamond", line=dict(color="#ffffff", width=2)),
+        error_y=dict(type="data", symmetric=False, array=[proj.high - proj.median],
+                     arrayminus=[proj.median - proj.low], color=BLUE[3], thickness=2, width=10),
+        hovertemplate=(f"May {proj.year}: %{{y:$,.0f}}<br>likely range {money(proj.low)} to {money(proj.high)}"
+                       "<extra></extra>")))
+    fig.update_xaxes(dtick=1, showgrid=False, tickformat="d")
+    fig.update_yaxes(tickformat="$,.0f", gridcolor=GRID, zeroline=False)
+    fig.update_layout(height=300, margin=dict(l=10, r=10, t=10, b=10), plot_bgcolor="rgba(0,0,0,0)",
+                      paper_bgcolor="rgba(0,0,0,0)", legend=dict(orientation="h", y=1.12, x=0),
+                      hovermode="closest")
+    return fig
+
+
 # Sidebar ---------------------------------------------------------------------------------------
 st.sidebar.header("Your situation")
 occ = occupation_options()
@@ -224,6 +250,31 @@ with tab_compare:
                            "it by the ratio of the two metros' nearest published percentile.")
     else:
         st.info(f"BLS publishes no pay estimate for {title} in {b.name}.")
+
+    proj = forecast.project(dest, soc)
+    if proj is not None:
+        place = b.name.split(",")[0]
+        st.subheader(f"Pay outlook for {title.lower()} in {place}")
+        hist = forecast.history(dest, soc)
+        st.plotly_chart(outlook_chart(hist, proj, place), use_container_width=True)
+        st.write(f"If pay grows at the recent national pace for a typical job ({proj.pace:.1%} a year, May 2023 to "
+                 f"May 2025), the median here would be about **{money(proj.median)}** by May {proj.year}, "
+                 f"likely between {money(proj.low)} and {money(proj.high)}.")
+        notes = ["Local pay trends are left out on purpose: in backtests on 2021 to 2025 data they made forecasts "
+                 "worse. The range covers 80% of outcomes for metro and occupation pairs with "
+                 f"{proj.size_label}, assuming the national pace holds."]
+        if hist is None:
+            notes.append("Year by year history covers the 40 largest occupations and the five featured ones.")
+        elif hist["boundary_changed"].any():
+            notes.append("BLS redrew this metro in 2024, so figures before 2024 cover a somewhat different area.")
+        st.caption(" ".join(notes))
+    outlook = forecast.job_outlook(soc)
+    total = forecast.job_outlook("00-0000")
+    if outlook is not None and total is not None:
+        st.write(f"**Jobs nationally.** BLS projects U.S. employment of {title.lower()} to change by "
+                 f"**{outlook['growth_pct']:+.1f}%** from 2025 to 2035 ({total['growth_pct']:+.1f}% for all "
+                 f"occupations), with about {int(outlook['openings_per_year']):,} openings a year from growth and "
+                 f"people leaving the occupation.")
 
     m = data.metros()
     h1, h2, h3 = st.columns(3)
@@ -445,6 +496,12 @@ Census Bureau's 2020 to 2024 American Community Survey (median real estate taxes
 metros so moves within a metro cancel: people moving in from elsewhere in the U.S. minus people moving out, as
 a share of residents, averaged over the two years. The repository's migration analysis tests whether people
 move toward metros where pay goes further.
+
+**Pay outlook.** Today's median grown at the recent national pace of pay for a typical job: the job-weighted
+average growth of U.S. occupation medians from May 2023 to May 2025. The likely range is the 10th to 90th percentile
+of outcomes in backtests on BLS data for May 2021 to May 2025. Those backtests found that extrapolating a metro's own
+trend, for the occupation or for all jobs, made forecasts worse. National job growth comes from BLS Employment
+Projections 2025 to 2035.
 
 **Not modeled.** Mortgage interest and other itemized deductions, credits for children, Missouri's partial
 deduction for federal tax, states that require itemizing on the state return when you itemize federally,
