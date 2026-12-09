@@ -294,3 +294,87 @@ def remote_table(salary: float, origin: str, status: str = "single", origin_stat
     out.index = out.index + 1
     out.attrs["today_real_take_home"] = today.real_take_home
     return out
+
+
+FRONT_END_RATIO = 0.28  # common lender guideline: housing payment up to 28% of gross income
+
+
+@dataclass(frozen=True)
+class HomeCost:
+    price: float
+    down_payment: float
+    loan: float
+    rate: float
+    principal_and_interest: float  # monthly
+    property_tax: float            # monthly
+    property_tax_rate: float
+
+    @property
+    def monthly(self) -> float:
+        return self.principal_and_interest + self.property_tax
+
+    @property
+    def income_needed(self) -> float:
+        """Gross income at which this payment is 28% of income."""
+        return self.monthly * 12 / FRONT_END_RATIO
+
+
+def monthly_payment(loan: float, rate: float, years: int = 30) -> float:
+    n = years * 12
+    r = rate / 12
+    if loan <= 0:
+        return 0.0
+    if r == 0:
+        return loan / n
+    return loan * r / (1 - (1 + r) ** -n)
+
+
+def home_cost(cbsa: str, price: float | None = None, down_share: float = 0.20, rate: float | None = None,
+              years: int = 30) -> HomeCost | None:
+    """Monthly mortgage and property tax on a home in ``cbsa`` (the typical Zillow home by default).
+
+    Insurance, HOA dues and mortgage insurance are not included.
+    """
+    m = data.metros().loc[cbsa]
+    price = float(m["home_value"]) if price is None and pd.notna(m["home_value"]) else price
+    if price is None or pd.isna(m["property_tax_rate"]):
+        return None
+    rate = data.housing()["mortgage_rate_30y"] if rate is None else rate
+    down = price * down_share
+    loan = price - down
+    tax_rate = float(m["property_tax_rate"])
+    return HomeCost(price, down, loan, rate, monthly_payment(loan, rate, years), price * tax_rate / 12, tax_rate)
+
+
+def home_table(soc: str | None = None, down_share: float = 0.20, rate: float | None = None,
+               min_jobs: int = 0) -> pd.DataFrame:
+    """For every metro: what the typical home costs each month and the income that payment calls for.
+
+    With an occupation, also compares that income with the occupation's local median pay.
+    """
+    m = data.metros()
+    rows = []
+    for cbsa in m.index:
+        h = home_cost(cbsa, down_share=down_share, rate=rate)
+        if h is None:
+            continue
+        rows.append({"cbsa": cbsa, "name": m.at[cbsa, "name"], "states": m.at[cbsa, "states"],
+                     "lat": m.at[cbsa, "lat"], "lon": m.at[cbsa, "lon"], "total_jobs": m.at[cbsa, "total_jobs"],
+                     "home_value": h.price, "down_payment": h.down_payment,
+                     "principal_and_interest": h.principal_and_interest, "property_tax": h.property_tax,
+                     "property_tax_rate": h.property_tax_rate, "monthly": h.monthly,
+                     "income_needed": h.income_needed,
+                     "property_tax_topcoded": bool(m.at[cbsa, "property_tax_topcoded"])})
+    df = pd.DataFrame(rows)
+    if soc is not None:
+        w = data.wages_for(soc)[["p50", "jobs"]]
+        df = df.join(w, on="cbsa", how="inner")
+        df = df[df["jobs"].fillna(0) >= min_jobs]
+        df["median_share"] = df["monthly"] * 12 / df["p50"].astype(float)
+        df["median_vs_needed"] = df["p50"].astype(float) / df["income_needed"] - 1.0
+        df = df.sort_values("median_vs_needed", ascending=False)
+    else:
+        df = df.sort_values("income_needed")
+    df = df.reset_index(drop=True)
+    df.index = df.index + 1
+    return df

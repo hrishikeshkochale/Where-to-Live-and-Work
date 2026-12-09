@@ -117,3 +117,27 @@ def test_rank_phrase():
     assert compare.rank_phrase(5) == "below the 10th percentile"
     assert compare.rank_phrase(95) == "above the 90th percentile"
     assert compare.rank_phrase(62.4) == "at the 62nd percentile"
+
+
+def test_monthly_payment_matches_amortization_formula():
+    # 300,000 at 6% for 30 years is a textbook 1,798.65 a month
+    assert compare.monthly_payment(300_000, 0.06) == pytest.approx(1_798.65, abs=0.01)
+    assert compare.monthly_payment(120_000, 0.0, years=10) == pytest.approx(1_000)
+
+
+def test_home_cost_uses_typical_home_and_local_tax_rate():
+    m = data.metros().loc[AUSTIN]
+    h = compare.home_cost(AUSTIN, down_share=0.2, rate=0.07)
+    assert h.price == pytest.approx(m["home_value"])
+    assert h.loan == pytest.approx(0.8 * m["home_value"])
+    assert h.property_tax == pytest.approx(m["home_value"] * m["property_tax_rate"] / 12)
+    assert h.income_needed == pytest.approx(h.monthly * 12 / 0.28)
+    assert 0.01 < m["property_tax_rate"] < 0.025
+
+
+def test_home_table_with_occupation():
+    df = compare.home_table("29-1141", min_jobs=1_000)
+    assert df["median_vs_needed"].is_monotonic_decreasing
+    assert (df["jobs"] >= 1_000).all()
+    cheaper = compare.home_table(None, down_share=0.5)
+    assert cheaper["income_needed"].is_monotonic_increasing

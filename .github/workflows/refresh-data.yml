@@ -21,15 +21,21 @@ jobs:
       - name: Pull the latest Zillow rents and home values
         id: refresh
         run: echo "result=$(python pipeline/refresh_zillow.py)" >> "$GITHUB_OUTPUT"
+      - name: Pull the latest 30-year mortgage rate
+        id: rate
+        run: echo "result=$(python pipeline/fetch_housing.py --rate-only)" >> "$GITHUB_OUTPUT"
       - run: pytest -q
       - name: Open a pull request when the data changed
         uses: peter-evans/create-pull-request@v7
         with:
           branch: data-refresh
-          commit-message: "Refresh Zillow data: ${{ steps.refresh.outputs.result }}"
-          title: "Monthly Zillow data refresh"
+          commit-message: "Monthly data refresh: ${{ steps.refresh.outputs.result }}"
+          title: "Monthly data refresh"
           body: |
-            Automated refresh of rents and home values from Zillow Research.
+            Automated refresh of rents and home values from Zillow Research and the 30-year mortgage rate from
+            Freddie Mac (via FRED).
 
             `${{ steps.refresh.outputs.result }}`
+
+            `${{ steps.rate.outputs.result }}`
           delete-branch: true
