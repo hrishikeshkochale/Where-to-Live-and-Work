@@ -61,12 +61,59 @@ def test_score_is_bounded():
 
 
 def test_personal_table_origin_row_needs_current_salary():
-    df = compare.personal_table(130_000, AUSTIN, "15-1252", min_jobs=0)
+    df = compare.personal_table(130_000, AUSTIN, "15-1252", min_jobs=0, sort="median")
     row = df[df["cbsa"].eq(AUSTIN)].iloc[0]
     assert row["needed_salary"] == pytest.approx(130_000, abs=1)
+    assert row["rank_offer"] == pytest.approx(130_000, rel=1e-6)
     assert df["median_vs_needed"].is_monotonic_decreasing
 
 
 def test_featured_occupations_rank_without_errors():
     for soc in data.FEATURED:
         assert len(compare.rank_metros(soc, min_jobs=200)) > 20
+
+
+def test_rank_match_interpolates_and_scales_tails():
+    origin = pd.Series({"p10": 50, "p25": 60, "p50": 80, "p75": 100, "p90": 120})
+    dest = pd.Series({"p10": 100, "p25": 120, "p50": 160, "p75": 200, "p90": 240})
+    mid = compare.rank_matched_salary(90, origin, dest)
+    assert mid.percentile == pytest.approx(62.5)
+    assert mid.salary == pytest.approx(180)
+    assert not mid.outside_published_range
+    low = compare.rank_matched_salary(40, origin, dest)
+    assert low.outside_published_range and low.salary == pytest.approx(80)
+    high = compare.rank_matched_salary(150, origin, dest)
+    assert high.salary == pytest.approx(300)
+
+
+def test_rank_offer_same_metro_is_neutral():
+    c = compare.equivalent_salary(120_000, AUSTIN, AUSTIN)
+    offer = compare.rank_offer(c, "15-1252")
+    assert offer.match.salary == pytest.approx(120_000, rel=1e-6)
+    assert offer.vs_today == pytest.approx(0, abs=1e-6)
+
+
+def test_personal_table_rank_columns():
+    df = compare.personal_table(134_000, CHICAGO, "15-1252", min_jobs=500)
+    assert df["rank_offer_vs_needed"].dropna().is_monotonic_decreasing
+    assert 40 < df.attrs["origin_percentile"] < 60
+    by_median = compare.personal_table(134_000, CHICAGO, "15-1252", min_jobs=500, sort="median")
+    assert by_median["median_vs_needed"].is_monotonic_decreasing
+
+
+def test_remote_table():
+    df = compare.remote_table(150_000, CHICAGO, min_metro_jobs=100_000)
+    assert df["vs_today"].is_monotonic_decreasing
+    home = df[df["cbsa"].eq(CHICAGO)].iloc[0]
+    assert home["vs_today"] == pytest.approx(0, abs=1e-9)
+    assert (df["total_jobs"] >= 100_000).all()
+    texas = df[df["state"].eq("TX")]
+    assert (texas["state_tax"] == 0).all()
+    with pytest.raises(ValueError):
+        compare.remote_table(0, CHICAGO)
+
+
+def test_rank_phrase():
+    assert compare.rank_phrase(5) == "below the 10th percentile"
+    assert compare.rank_phrase(95) == "above the 90th percentile"
+    assert compare.rank_phrase(62.4) == "at the 62nd percentile"

@@ -47,6 +47,13 @@ def ranked(soc: str, status: str, local: bool, method: str, min_jobs: int, weigh
 
 
 @st.cache_data
+def remote(salary: float, origin: str, status: str, origin_state: str, local: bool, method: str,
+           min_metro_jobs: int) -> pd.DataFrame:
+    return compare.remote_table(salary, origin, status, origin_state, include_local=local, method=method,
+                                min_metro_jobs=min_metro_jobs)
+
+
+@st.cache_data
 def personal(salary: float, origin: str, soc: str, status: str, origin_state: str, local: bool,
              method: str, min_jobs: int) -> pd.DataFrame:
     return compare.personal_table(salary, origin, soc, status, origin_state, include_local=local,
@@ -67,8 +74,9 @@ def metro_picker(label: str, default: str, key: str) -> tuple[str, str]:
     return row["cbsa"], state
 
 
-def us_map(df: pd.DataFrame, color: str, title: str, diverging: bool = False) -> go.Figure:
-    size = df["jobs"].astype(float).clip(lower=50) ** 0.5
+def us_map(df: pd.DataFrame, color: str, title: str, diverging: bool = False, size_col: str = "jobs",
+           size_label: str = "Jobs") -> go.Figure:
+    size = df[size_col].astype(float).clip(lower=50) ** 0.5
     size = 6 + 30 * (size - size.min()) / max(size.max() - size.min(), 1)
     vals = df[color].astype(float)
     marker = dict(size=size, color=vals, line=dict(color="#ffffff", width=1), opacity=0.9,
@@ -80,7 +88,8 @@ def us_map(df: pd.DataFrame, color: str, title: str, diverging: bool = False) ->
     else:
         marker.update(colorscale=[[i / (len(BLUE) - 1), c] for i, c in enumerate(BLUE)])
     shown = vals.map((lambda v: f"{v:+.0%}") if diverging else money)
-    hover = df["name"] + "<br>" + title + ": " + shown + "<br>Jobs: " + df["jobs"].map(lambda v: f"{int(v):,}")
+    hover = (df["name"] + "<br>" + title + ": " + shown + f"<br>{size_label}: "
+             + df[size_col].map(lambda v: f"{int(v):,}"))
     fig = go.Figure(go.Scattergeo(lat=df["lat"], lon=df["lon"], mode="markers", marker=marker,
                                   text=hover, hoverinfo="text"))
     fig.update_geos(scope="usa", showland=True, landcolor="#f9f9f9", subunitcolor="#c2c2c2",
@@ -141,8 +150,9 @@ st.sidebar.caption(f"Pay: BLS OEWS {man['oews']['release']}. Prices: BEA RPP {ma
 st.title("Where to live and work")
 st.write(f"Pay, taxes and prices for **{title}** across {len(data.metros())} U.S. metros.")
 
-tab_compare, tab_rank, tab_stretch, tab_method = st.tabs(
-    ["Compare two metros", "Rank metros", "Where my salary goes furthest", "Method and sources"])
+tab_compare, tab_rank, tab_stretch, tab_remote, tab_method = st.tabs(
+    ["Compare two metros", "Rank metros", "Where my salary goes furthest", "Remote: keep my salary",
+     "Method and sources"])
 
 # Compare ---------------------------------------------------------------------------------------
 with tab_compare:
@@ -183,6 +193,16 @@ with tab_compare:
         st.plotly_chart(pay_range_chart(row, b.salary, "Local median"), use_container_width=True)
         if row["topcoded"]:
             st.caption("BLS reports some wages here only as $239,200 or more, so the top of this range may be higher.")
+        offer = compare.rank_offer(c, soc, status, local, method)
+        if offer is not None:
+            st.markdown(
+                f"**If you keep your pay rank.** Your salary sits {compare.rank_phrase(offer.match.percentile)} "
+                f"for {title.lower()} in {a.name.split(',')[0]}. The same rank in {b.name.split(',')[0]} pays "
+                f"about **{money(offer.match.salary)}**, which would change your spending power by "
+                f"**{offer.vs_today:+.1%}**.")
+            if offer.match.outside_published_range:
+                st.caption("Your salary is outside the published 10th to 90th percentile range, so this scales "
+                           "it by the ratio of the two metros' nearest published percentile.")
     else:
         st.info(f"BLS publishes no pay estimate for {title} in {b.name}.")
 
@@ -248,22 +268,73 @@ with tab_stretch:
         my_salary = st.number_input("My salary today", 10000, 2_000_000, base, 1000, key=f"my_{soc}_{home}")
     min_jobs2 = st.slider("Minimum jobs in the metro", 0, 5000, 500, step=100, key="mj2")
     p = personal(float(my_salary), home, soc, status, home_state, local, method, min_jobs2)
-    st.write(f"For each metro: the salary that keeps your current life, and how far the local median for "
-             f"{title.lower()} sits above or below it. Blue means typical local pay beats what you need.")
-    st.plotly_chart(us_map(p, "median_vs_needed", "Median vs need", diverging=True),
-                    use_container_width=True)
+    have_rank = p["rank_offer"].notna().any()
+    if have_rank:
+        st.write(f"For each metro: the salary that keeps your current life, and what {title.lower()} there earn "
+                 f"at your current pay rank ({compare.rank_phrase(p.attrs['origin_percentile'])} where you live). "
+                 "Blue means a like-for-like job beats what you need.")
+        st.plotly_chart(us_map(p, "rank_offer_vs_needed", "Pay at your rank vs need", diverging=True),
+                        use_container_width=True)
+    else:
+        st.write(f"BLS has no pay data for {title.lower()} where you live, so this compares with each metro's "
+                 "median instead. Blue means typical local pay beats what you need.")
+        st.plotly_chart(us_map(p, "median_vs_needed", "Median vs need", diverging=True), use_container_width=True)
     show = p.head(30)
-    table = pd.DataFrame({
+    cols = {
         "Metro": show["name"],
         "Salary you need": show["needed_salary"].map(money),
+    }
+    if have_rank:
+        cols["Pay at your rank"] = show["rank_offer"].map(money)
+        cols["Rank pay vs need"] = show["rank_offer_vs_needed"].map(lambda v: "n/a" if pd.isna(v) else f"{v:+.0%}")
+    cols.update({
         "Local median": show["p50"].map(money),
         "Median vs need": show["median_vs_needed"].map(lambda v: f"{v:+.0%}"),
-        "Need sits at percentile": show["needed_percentile"].map(lambda v: "n/a" if v is None or pd.isna(v)
-                                                                   else f"{v:.0f}"),
         "Jobs": show["jobs"].map(lambda v: f"{int(v):,}"),
     })
+    table = pd.DataFrame(cols)
     table.index = range(1, len(table) + 1)
     st.dataframe(table, use_container_width=True, height=35 * (len(table) + 1) + 3)
+
+# Remote ----------------------------------------------------------------------------------------
+with tab_remote:
+    q1, q2 = st.columns(2)
+    with q1:
+        r_home, r_state = metro_picker("I live in", "San Francisco-Oakland-Fremont, CA", "remote")
+    with q2:
+        remote_wages = data.wages_for(soc)
+        r_base = int(round(float(remote_wages.at[r_home, "p50"]), -3)) if r_home in remote_wages.index else 100000
+        r_salary = st.number_input("Salary I keep when I move", 10000, 2_000_000, r_base, 1000,
+                                   key=f"remote_{soc}_{r_home}")
+    sizes = {"Any size": 0, "50,000+ jobs": 50_000, "100,000+ jobs": 100_000, "250,000+ jobs": 250_000,
+             "500,000+ jobs": 500_000, "1,000,000+ jobs": 1_000_000}
+    z1, z2 = st.columns([1, 2])
+    size_label = z1.selectbox("Metro size", list(sizes), index=2)
+    r_states = z2.multiselect("Only metros in these states", sorted({x for ss in data.metros()["state_list"]
+                                                                   for x in ss}), key="remote_states")
+    rt = remote(float(r_salary), r_home, status, r_state, local, method, sizes[size_label])
+    if r_states:
+        rt = rt[rt["states"].str.split("-").map(lambda ss: bool(set(r_states) & set(ss)))]
+    st.write("Same paycheck, different home: spending power after state and local tax and local prices, compared "
+             "with today. Taxes follow where you live; rules that tax remote work where the employer is, such as "
+             "New York's, are not modeled.")
+    if rt.empty:
+        st.warning("No metros match. Pick a smaller size or clear the state filter.")
+    else:
+        st.plotly_chart(us_map(rt, "vs_today", "Spending power vs today", diverging=True, size_col="total_jobs",
+                               size_label="Jobs in metro"), use_container_width=True)
+        show = rt.head(30)
+        table = pd.DataFrame({
+            "Metro": show["name"],
+            "State and local tax": (show["state_tax"] + show["local_tax"]).map(money),
+            "Take home": show["take_home"].map(money),
+            "Cost index": show["price_index"].map(lambda v: f"{v:.1f}"),
+            "Spending power vs today": show["vs_today"].map(lambda v: f"{v:+.0%}"),
+            "Rent share of salary": show["rent_share"].map(lambda v: "n/a" if pd.isna(v) else f"{v:.0%}"),
+            "Home price to salary": show["home_price_to_salary"].map(lambda v: "n/a" if pd.isna(v) else f"{v:.1f}x"),
+        })
+        table.index = range(1, len(table) + 1)
+        st.dataframe(table, use_container_width=True, height=35 * (len(table) + 1) + 3)
 
 # Method ----------------------------------------------------------------------------------------
 with tab_method:
@@ -286,14 +357,22 @@ weight of {costs.HOUSING_WEIGHT:.2f}. Fitting BEA's all items index on its four 
 {w8['goods']:.2f} goods, {w8['housing']:.2f} housing, {w8['utilities']:.2f} utilities and {w8['other']:.2f}
 other services. Relative rent growth is clipped to plus or minus 10%.
 
-**Taxes.** 2026 federal brackets and standard deduction (IRS Rev. Proc. 2025-32), Social Security wage
-base of $184,500, Medicare and the Additional Medicare Tax, each state's 2026 brackets, standard deduction
-and exemptions, and income taxes of the principal city or county for {len(tax_params()['local'])} metros. One earner
-who takes the standard deduction.
+**Taxes.** 2026 federal brackets (IRS Rev. Proc. 2025-32), taking the larger of the standard deduction and
+state and local income tax under the 2026 SALT cap; Social Security up to the $184,500 wage base, Medicare and
+the Additional Medicare Tax; each state's 2026 brackets, deductions, exemptions, credits and phase-outs, including
+laws passed in 2026 (Georgia, South Carolina, Utah, Arkansas, West Virginia); and income taxes of the principal
+city or county for {len(tax_params()['local'])} metros. One earner. Checked against PolicyEngine US on 4,180 cases:
+state tax differs by $22 on average.
+
+**Pay at your rank.** Your salary's percentile among local workers in your occupation, carried to the other
+metro by interpolating BLS's published 10th, 25th, 50th, 75th and 90th percentiles.
+
+**Remote mode.** The same gross salary everywhere; taxes follow where you live.
 
 **Housing.** Zillow Home Value Index (typical home, middle tier) and Zillow Observed Rent Index, metro level.
 
-**Not modeled.** Itemized deductions, credits for children, Connecticut's benefit recapture,
-Missouri's and Oregon's partial deductions for federal tax paid, local income taxes outside the listed
-cities and counties, and households with two earners.
+**Not modeled.** Mortgage interest and other itemized deductions, credits for children, Missouri's partial
+deduction for federal tax, states that require itemizing on the state return when you itemize federally,
+rules that tax remote workers where the employer is, local income taxes outside the listed cities and
+counties, and households with two earners.
 """)

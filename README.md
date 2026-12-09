@@ -10,7 +10,9 @@ This project answers that for 387 U.S. metro areas and 818 occupations. It combi
 
 * **Compare two metros.** Enter your metro, salary and target metro. The app returns the gross salary that keeps your spending power the same after taxes and local prices, shows every tax line on both sides, and places that salary on the target metro's pay distribution for your occupation.
 * **Rank metros for a profession.** Sort by take home pay in local prices, median pay, job count, job concentration, rent burden, home price to income, or a balanced score with adjustable weights. Filter by state and minimum jobs, see it on a map, download the table.
-* **Where my salary goes furthest.** For every metro, the salary you would need and how far the local median for your occupation sits above or below it.
+* **Pay at your rank.** BLS medians ignore experience, so the app also finds your current percentile among local workers in your occupation and what the same percentile pays in the other metro. That is closer to the offer you would actually get.
+* **Where my salary goes furthest.** For every metro, the salary you would need and what a job at your pay rank pays there.
+* **Remote: keep my salary.** Same paycheck, live anywhere: spending power in every metro after state and local tax and prices, compared with today.
 * **Command line.** Everything above is also a CLI for scripting.
 
 ## Findings for the five featured professions
@@ -19,8 +21,8 @@ Single filer, local income taxes included, cost of living with rents updated to 
 
 | Profession | U.S. median pay | Top 3 by balanced score | Highest take home pay in local prices |
 |---|---|---|---|
-| Software developers | $135,980 | Austin, San Antonio, Seattle | San Jose ($125,958) |
-| Registered nurses | $97,550 | Sacramento, Portland OR, Vallejo | San Jose ($128,016) |
+| Software developers | $135,980 | Austin, San Antonio, Seattle | San Jose ($126,099) |
+| Registered nurses | $97,550 | Sacramento, Portland OR, Vallejo | San Jose ($128,156) |
 | Accountants and auditors | $83,680 | Charlotte, Denver, Tulsa | Midland TX ($83,937) |
 | Data scientists | $120,230 | Seattle, Dallas, Austin | Seattle ($111,577) |
 | Management analysts | $101,860 | Austin, Seattle, Durham | Huntsville AL ($96,759) |
@@ -30,11 +32,15 @@ A few comparisons the tool makes easy:
 | Today | Moving to | Salary that matches | Change |
 |---|---|---|---|
 | $134,000 in Chicago | Austin | $113,103 | 15.6% less |
-| $140,000 in Austin | New York City | $194,328 | 38.8% more |
+| $140,000 in Austin | New York City | $193,075 | 37.9% more |
 | $100,000 in Chicago | Seattle | $99,450 | 0.5% less |
-| $97,550 in New York City | Sacramento | $85,016 | 12.8% less |
+| $97,550 in New York City | Sacramento | $85,154 | 12.7% less |
 
-The Chicago to Austin software developer needs $113,103, which sits near the 33rd percentile of Austin software developer pay, so most local offers would beat it. The Austin to New York move needs $194,328, around the 67th percentile in New York, because New York adds state tax, a city income tax and a cost of living index of 113.8.
+The Chicago to Austin software developer needs $113,103, which sits near the 33rd percentile of Austin software developer pay, so most local offers would beat it. Matched by rank instead, a Chicago developer earning the local median ($134,000, the 50th percentile) would expect about $133,737 in Austin, which is 16.2% more spending power. The Austin to New York move needs $193,075, around the 67th percentile in New York, because New York adds state tax, a city income tax and a cost of living index of 113.8.
+
+For remote workers, keeping a $187,000 salary (the San Francisco median for software developers) while moving out of San Francisco raises spending power by 54% in McAllen, 46% in El Paso and 44% in Chattanooga among metros with at least 250,000 jobs.
+
+![Remote: keep my salary](docs/remote.png)
 
 ![Rank metros](docs/rank.png)
 
@@ -46,11 +52,13 @@ The Chicago to Austin software developer needs $113,103, which sits near the 33r
 
 **Taxes (2026).**
 
-* Federal brackets and standard deduction from IRS Rev. Proc. 2025-32.
+* Federal brackets from IRS Rev. Proc. 2025-32, taking the larger of the standard deduction and itemized state and local income tax under the 2026 SALT cap ($40,400, phased down above $505,000 of income).
 * Social Security at 6.2% up to the $184,500 wage base, Medicare at 1.45%, and the 0.9% Additional Medicare Tax.
-* All 50 states and DC: brackets, standard deductions, personal exemptions and exemption credits as of February 2026, updated for Georgia's HB 463 (4.99% rate, higher standard deduction, signed May 2026). Phase-outs are modeled for Connecticut, Maryland, Illinois, Oregon, Utah, Wisconsin and Alabama's standard deduction, plus Alabama's deduction for federal tax, New York's tax benefit recapture and Vermont's minimum tax.
-* Local income taxes for 30 metros where the principal city or county levies one: New York City; Philadelphia; Pittsburgh; Baltimore City and three other Maryland counties; 12 Indiana counties including Marion (Indianapolis); Columbus, Cleveland and Cincinnati; Detroit and Grand Rapids; Louisville and Lexington; Kansas City and St. Louis; Birmingham; and Portland's Metro and Multnomah County taxes on higher incomes. They apply when you live in the principal city's state and can be switched off.
+* All 50 states and DC: brackets, standard deductions, exemptions, credits and the main phase-outs. The base is the Tax Foundation's February 2026 table, updated for laws passed later in 2026: Georgia HB 463 (4.99%), South Carolina Act 110 (a new 1.99% and 5.21% structure starting from federal AGI), Utah SB 60 (4.45%), Arkansas's May special session (3.7% top rate) and West Virginia SB 392 (rates cut 5%). Indexed 2026 amounts and state rules such as New York's and Connecticut's benefit recapture, Oregon's subtraction for federal tax, Massachusetts's payroll tax deduction and Idaho's grocery credit follow PolicyEngine US.
+* Local income taxes for 30 metros where the principal city or county levies one: New York City (with its school tax credits); Philadelphia; Pittsburgh; Baltimore City and three other Maryland counties; 12 Indiana counties including Marion (Indianapolis); Columbus, Cleveland and Cincinnati; Detroit and Grand Rapids; Louisville and Lexington; Kansas City and St. Louis; Birmingham; and Portland's Metro and Multnomah County taxes on higher incomes. They apply when you live in the principal city's state and can be switched off.
 * For metros that cross state lines you choose the state you would live in, so Portland residents can live in Vancouver, WA and Kansas City residents in Kansas.
+
+**Pay at your rank.** Your salary is placed on your metro's published 10th, 25th, 50th, 75th and 90th percentiles for your occupation by linear interpolation, and the same percentile is read off the other metro's distribution. Outside the published range the salary is scaled by the ratio of the two metros' 10th (or 90th) percentiles.
 
 **Pay.** BLS Occupational Employment and Wage Statistics, May 2025: 10th, 25th, 50th, 75th and 90th percentile annual wages, mean wage, employment, jobs per 1,000 and location quotient for every detailed occupation BLS publishes for each metro. Where BLS reports a wage only as "$239,200 or more", the app uses $239,200 (or the next lower percentile when that is higher) and flags it.
 
@@ -58,10 +66,12 @@ The Chicago to Austin software developer needs $113,103, which sits near the 33r
 
 ## Checks
 
-The test suite (72 tests, runs offline in about a second) covers:
+**Against PolicyEngine US.** `validation/policyengine_check.py` runs 4,180 cases through [PolicyEngine US](https://github.com/PolicyEngine/policyengine-us), an open source model of federal and state tax law: every state and DC, single and married with one earner, wages from $30,000 to $400,000. State income tax differs by $22 on average (94% of cases within $25), federal by $39, payroll tax by $0, and the four local taxes PolicyEngine models (New York City, Philadelphia, Baltimore City and Marion County) by $3. The first run found real gaps, including five states that changed their tax law in spring 2026 and New York City's school tax credits, all fixed. What remains is explained in [validation/README.md](validation/README.md).
 
-* Federal tax, FICA and state tax against hand calculations, including the phase-outs above.
-* New York State and New York City tax at $100,000 against a published 2026 worked example ($4,861 state, $3,441 city).
+**Test suite** (84 tests, runs offline in about a second):
+
+* Federal tax, FICA, state tax and the 2026 law changes against hand calculations, including the phase-outs and recapture rules above.
+* New York State and New York City tax at $100,000 matching PolicyEngine to the cent ($4,859.75 state, $3,174.69 city).
 * The processed pay data against the raw BLS file: a spot check of 2,000 random metro and occupation rows during the build matched exactly on jobs, median pay and location quotient, and Austin software developers (31,960 jobs, $134,120 median) are pinned in a test.
 * Inverting the tax schedule returns the target take home pay within a dollar, a move from A to B and back returns the starting salary, and the "current" cost index differs from BEA's only through the housing term.
 * Every local tax points at a metro in the right state, and every metro's states have tax parameters.
@@ -80,6 +90,7 @@ wheretolive compare --from Chicago --to Austin --salary 134000 --occupation "sof
 wheretolive rank --occupation "registered nurses" --by score --min-jobs 1000 --top 15
 wheretolive rank --occupation "data scientists" --salary 120000 --from Seattle --top 10
 wheretolive rank --occupation 13-2011 --state TX OK LA
+wheretolive remote --salary 187000 --from "San Francisco" --min-metro-jobs 250000
 wheretolive occupations analyst
 ```
 
@@ -107,17 +118,20 @@ pipeline/
 src/wheretolive/
   taxes.py             federal, FICA, state and local tax engine and its inverse
   costs.py             cost of living index and rent update
-  compare.py           equivalent salary, pay percentiles, rankings, balanced score
+  compare.py           equivalent salary, pay at your rank, remote mode, rankings, balanced score
   dataset.py           data loading and fuzzy lookup of metros and occupations
   cli.py, app.py       command line and Streamlit app
   data/                processed data, tax parameters, manifest
 tests/                 offline tests
+validation/            comparison with PolicyEngine US, results and summary
 ```
 
 ## Limits worth knowing
 
-* One earner who takes the standard deduction. No itemized deductions, child credits or second income.
-* Connecticut's benefit recapture and Missouri's and Oregon's partial deductions for federal tax are not modeled. Smaller local income taxes outside the listed places (common in Pennsylvania, Ohio, Kentucky and Michigan) are left out.
+* One earner. Federal itemizing counts state and local income tax only, so mortgage interest, property tax and charity are left out, as are child credits and a second income.
+* DC, Georgia, Virginia and Oklahoma require itemizing on the state return when you itemize federally; the model keeps the state standard deduction, which matters only at high incomes. Alabama differs from PolicyEngine by about $450 on average, which is not resolved yet. Missouri's partial deduction for federal tax is not modeled.
+* Remote mode taxes you where you live. Rules that tax remote work where the employer is, such as New York's, are not modeled.
+* Smaller local income taxes outside the listed places (common in Pennsylvania, Ohio, Kentucky and Michigan) are left out.
 * BLS medians describe everyone in the occupation, not a specific level of experience. Use the percentile view to judge where an offer for your level would land.
 * Zillow rents cover 382 of the 387 metros and home values cover 380. Where they are missing, the app uses BEA prices as published and shows no rent or home value.
 * Puerto Rico metros are excluded because BEA publishes no price parities for them and they have a separate tax system.
@@ -128,7 +142,7 @@ tests/                 offline tests
 * U.S. Bureau of Economic Analysis, Regional Price Parities by MSA, 2008 to 2024 (released February 19, 2026).
 * Zillow Research: Zillow Home Value Index and Zillow Observed Rent Index, metro level, through October 2026. Housing data provided by Zillow and used with attribution.
 * U.S. Census Bureau, 2024 Gazetteer files (metro coordinates).
-* IRS Rev. Proc. 2025-32; Social Security Administration 2026 contribution and benefit base; Tax Foundation, State Individual Income Tax Rates and Brackets for 2026; Georgia HB 463 (2026); NY Form IT-2105-I (2026); City of Philadelphia, Pittsburgh, Cincinnati, Lexington-Fayette, Detroit and Kansas City tax pages; Comptroller of Maryland 2026 local rates; Indiana Department of Revenue Departmental Notice 1; City of Portland Revenue Division.
+* IRS Rev. Proc. 2025-32; Social Security Administration 2026 contribution and benefit base; Tax Foundation, State Individual Income Tax Rates and Brackets for 2026; Georgia HB 463, South Carolina Act 110, Utah SB 60, Arkansas SB 1 (First Extraordinary Session) and West Virginia SB 392, all of 2026; PolicyEngine US 2.196.0 parameters; NY Form IT-2105-I (2026); City of Philadelphia, Pittsburgh, Cincinnati, Lexington-Fayette, Detroit and Kansas City tax pages; Comptroller of Maryland 2026 local rates; Indiana Department of Revenue Departmental Notice 1; City of Portland Revenue Division.
 
 ## License
 
