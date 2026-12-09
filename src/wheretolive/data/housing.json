@@ -1,0 +1,6 @@
+{
+  "mortgage_rate_30y": 0.0721,
+  "as_of": "2026-12-03",
+  "source": "Freddie Mac Primary Mortgage Market Survey, 30-year fixed (FRED series MORTGAGE30US)",
+  "property_tax_source": "U.S. Census Bureau, ACS 2020-2024 5-year: B25103 median real estate taxes paid, B25077 median value of owner-occupied units"
+}

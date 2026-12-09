@@ -60,6 +60,11 @@ def remote(salary: float, origin: str, status: str, origin_state: str, local: bo
 
 
 @st.cache_data
+def homes(soc: str, down_share: float, rate: float, min_jobs: int) -> pd.DataFrame:
+    return compare.home_table(soc, down_share=down_share, rate=rate, min_jobs=min_jobs)
+
+
+@st.cache_data
 def personal(salary: float, origin: str, soc: str, status: str, origin_state: str, local: bool,
              method: str, min_jobs: int) -> pd.DataFrame:
     return compare.personal_table(salary, origin, soc, status, origin_state, include_local=local,
@@ -156,9 +161,9 @@ st.sidebar.caption(f"Pay: BLS OEWS {man['oews']['release']}. Prices: BEA RPP {ma
 st.title("Where to live and work")
 st.write(f"Pay, taxes and prices for **{title}** across {len(data.metros())} U.S. metros.")
 
-tab_compare, tab_rank, tab_stretch, tab_remote, tab_method = st.tabs(
+tab_compare, tab_rank, tab_stretch, tab_remote, tab_home, tab_method = st.tabs(
     ["Compare two metros", "Rank metros", "Where my salary goes furthest", "Remote: keep my salary",
-     "Method and sources"])
+     "Buy a home", "Method and sources"])
 
 # Compare ---------------------------------------------------------------------------------------
 with tab_compare:
@@ -223,6 +228,12 @@ with tab_compare:
               else f"{m.at[dest, 'home_value'] / m.at[origin, 'home_value'] - 1:+.0%}", delta_color="inverse")
     h3.metric("Rent as share of the salary you need",
               "n/a" if pd.isna(rent_b) else f"{rent_b * 12 / b.salary:.0%}")
+    home_b = compare.home_cost(dest)
+    if home_b is not None:
+        rate_note = f"{home_b.rate:.2%} 30-year rate as of {data.housing()['as_of']}"
+        st.caption(f"Buying the typical home in {b.name.split(',')[0]} with 20% down at the {rate_note}: about "
+                   f"{money(home_b.monthly)} a month for mortgage and property tax, "
+                   f"{home_b.monthly * 12 / b.salary:.0%} of the salary you need. See the Buy a home tab.")
 
 # Rank ------------------------------------------------------------------------------------------
 with tab_rank:
@@ -342,6 +353,43 @@ with tab_remote:
         table.index = range(1, len(table) + 1)
         st.dataframe(table, use_container_width=True, height=35 * (len(table) + 1) + 3)
 
+# Buy a home ------------------------------------------------------------------------------------
+with tab_home:
+    housing_info = data.housing()
+    b1, b2, b3 = st.columns(3)
+    down = b1.slider("Down payment", 3, 50, 20, step=1, format="%d%%") / 100
+    rate_pct = b2.number_input("30-year mortgage rate (%)", 2.0, 12.0,
+                               round(housing_info["mortgage_rate_30y"] * 100, 2), 0.05,
+                               help=f"Freddie Mac weekly average as of {housing_info['as_of']}.")
+    min_jobs3 = b3.slider("Minimum jobs in the metro", 0, 5000, 500, step=100, key="mj3")
+    ht = homes(soc, down, rate_pct / 100, min_jobs3)
+    st.write(f"Monthly mortgage and property tax on the typical home in each metro, the income that payment needs "
+             f"under the common 28% guideline, and how the local median for {title.lower()} compares. Blue means "
+             "a typical worker in this job could buy the typical home on one income.")
+    if ht.empty:
+        st.warning("No metros match. Lower the minimum jobs.")
+    else:
+        st.plotly_chart(us_map(ht, "median_vs_needed", "Median pay vs income needed", diverging=True,
+                               size_col="jobs"), use_container_width=True)
+        show = ht.head(30)
+        table = pd.DataFrame({
+            "Metro": show["name"],
+            "Typical home": show["home_value"].map(money),
+            "Down payment": show["down_payment"].map(money),
+            "Mortgage": show["principal_and_interest"].map(money),
+            "Property tax": show["property_tax"].map(money),
+            "Monthly total": show["monthly"].map(money),
+            "Income needed": show["income_needed"].map(money),
+            "Local median": show["p50"].map(money),
+            "Median vs needed": show["median_vs_needed"].map(lambda v: f"{v:+.0%}"),
+        })
+        table.index = range(1, len(table) + 1)
+        st.dataframe(table, use_container_width=True, height=35 * (len(table) + 1) + 3)
+        st.caption("Excludes homeowners insurance, HOA dues and mortgage insurance. Property tax uses each metro's "
+                   "effective rate from the Census Bureau's 2020 to 2024 American Community Survey (median taxes "
+                   "paid divided by median home value); ACS caps reported taxes at $10,000, which understates the "
+                   "rate in a few very expensive metros.")
+
 # Method ----------------------------------------------------------------------------------------
 with tab_method:
     w8 = costs.implied_weights()
@@ -376,6 +424,8 @@ metro by interpolating BLS's published 10th, 25th, 50th, 75th and 90th percentil
 **Remote mode.** The same gross salary everywhere; taxes follow where you live.
 
 **Housing.** Zillow Home Value Index (typical home, middle tier) and Zillow Observed Rent Index, metro level.
+Home buying uses Freddie Mac's weekly 30-year rate and each metro's effective property tax rate from the
+Census Bureau's 2020 to 2024 American Community Survey (median real estate taxes paid over median home value).
 
 **Not modeled.** Mortgage interest and other itemized deductions, credits for children, Missouri's partial
 deduction for federal tax, states that require itemizing on the state return when you itemize federally,

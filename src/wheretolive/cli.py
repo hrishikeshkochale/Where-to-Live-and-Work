@@ -5,6 +5,7 @@ Examples:
   wheretolive rank --occupation "registered nurses" --by score --top 15
   wheretolive rank --occupation 15-1252 --salary 120000 --from Chicago
   wheretolive remote --salary 120000 --from "San Francisco"
+  wheretolive home --occupation "registered nurses" --down 10
   wheretolive occupations nurse
 """
 
@@ -131,6 +132,30 @@ def cmd_remote(a: argparse.Namespace) -> None:
     print(out.head(a.top).to_string())
 
 
+def cmd_home(a: argparse.Namespace) -> None:
+    soc = data.find_occupation(a.occupation) if a.occupation else None
+    rate = a.rate / 100 if a.rate else None
+    df = compare.home_table(soc, down_share=a.down / 100, rate=rate, min_jobs=a.min_jobs)
+    if a.state:
+        wanted = {s.upper() for s in a.state}
+        df = df[df["states"].str.split("-").map(lambda ss: bool(wanted & set(ss)))]
+    h = data.housing()
+    used = rate if rate is not None else h["mortgage_rate_30y"]
+    print(f"Typical home with {a.down:.0f}% down at a {used:.2%} 30-year rate; mortgage and property tax only\n")
+    cols = {
+        "Metro": df["name"],
+        "Typical home": df["home_value"].map(money),
+        "Monthly": df["monthly"].map(money),
+        "Income needed": df["income_needed"].map(money),
+    }
+    if soc:
+        cols["Local median"] = df["p50"].map(money)
+        cols["Median vs needed"] = df["median_vs_needed"].map(pct)
+    out = pd.DataFrame(cols)
+    out.index = range(1, len(out) + 1)
+    print(out.head(a.top).to_string())
+
+
 def cmd_occupations(a: argparse.Namespace) -> None:
     df = data.search_occupations(a.query or "", limit=a.top)
     out = df[["soc", "title", "us_median", "us_jobs", "metros"]].copy()
@@ -189,6 +214,15 @@ def build_parser() -> argparse.ArgumentParser:
     rm.add_argument("--state", nargs="*", help="only metros that include these states")
     common(rm)
     rm.set_defaults(func=cmd_remote)
+
+    hm = sub.add_parser("home", help="monthly cost of the typical home and the income it needs")
+    hm.add_argument("--occupation", help="compare with this occupation's local median pay")
+    hm.add_argument("--down", type=float, default=20, help="down payment, percent of price (default 20)")
+    hm.add_argument("--rate", type=float, help="30-year mortgage rate in percent (default: latest Freddie Mac)")
+    hm.add_argument("--min-jobs", type=int, default=200)
+    hm.add_argument("--state", nargs="*")
+    hm.add_argument("--top", type=int, default=20)
+    hm.set_defaults(func=cmd_home)
 
     o = sub.add_parser("occupations", help="search the occupation list")
     o.add_argument("query", nargs="?")

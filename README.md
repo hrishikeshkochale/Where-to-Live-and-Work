@@ -13,6 +13,7 @@ This project answers that for 387 U.S. metro areas and 818 occupations. It combi
 * **Pay at your rank.** BLS medians ignore experience, so the app also finds your current percentile among local workers in your occupation and what the same percentile pays in the other metro. That is closer to the offer you would actually get.
 * **Where my salary goes furthest.** For every metro, the salary you would need and what a job at your pay rank pays there.
 * **Remote: keep my salary.** Same paycheck, live anywhere: spending power in every metro after state and local tax and prices, compared with today.
+* **Buy a home.** The monthly mortgage and property tax on each metro's typical home at today's 30-year rate, the income that payment needs, and how far the local median pay for your occupation clears it or falls short.
 * **Command line.** Everything above is also a CLI for scripting.
 
 ## Findings for the five featured professions
@@ -38,6 +39,10 @@ A few comparisons the tool makes easy:
 
 The Chicago to Austin software developer needs $113,103, which sits near the 33rd percentile of Austin software developer pay, so most local offers would beat it. Matched by rank instead, a Chicago developer earning the local median ($134,000, the 50th percentile) would expect about $133,737 in Austin, which is 16.2% more spending power. The Austin to New York move needs $193,075, around the 67th percentile in New York, because New York adds state tax, a city income tax and a cost of living index of 113.8.
 
+Buying is a different map. With 20% down at the 7.21% 30-year rate of December 3, 2026, mortgage and property tax on the typical home stay within 28% of the local median pay for software developers in 78% of metros with at least 1,000 of them, for data scientists in 60%, registered nurses in 58%, management analysts in 44% and accountants and auditors in 29%. The typical Austin home ($409,032) needs $117,719 of income; Seattle's ($712,034) needs $187,467.
+
+![Buy a home](docs/home.png)
+
 For remote workers, keeping a $187,000 salary (the San Francisco median for software developers) while moving out of San Francisco raises spending power by 54% in McAllen, 46% in El Paso and 44% in Chattanooga among metros with at least 250,000 jobs.
 
 ![Remote: keep my salary](docs/remote.png)
@@ -62,13 +67,15 @@ For remote workers, keeping a $187,000 salary (the San Francisco median for soft
 
 **Pay.** BLS Occupational Employment and Wage Statistics, May 2025: 10th, 25th, 50th, 75th and 90th percentile annual wages, mean wage, employment, jobs per 1,000 and location quotient for every detailed occupation BLS publishes for each metro. Where BLS reports a wage only as "$239,200 or more", the app uses $239,200 (or the next lower percentile when that is higher) and flags it.
 
+**Buying a home.** Zillow's typical home value for the metro, 20% down (adjustable), a 30-year fixed loan at Freddie Mac's latest weekly average rate, and property tax at the metro's effective rate: median real estate taxes paid divided by median owner home value from the Census Bureau's 2020 to 2024 American Community Survey. The income needed is the payment divided by 28%, the front-end ratio lenders commonly use. ACS reports taxes of $10,000 or more as $10,001, so the few metros at that cap are flagged.
+
 **Balanced score.** The average of percentile ranks for take home pay in local prices (weight 0.5), the log of job count (0.25) and the share of median pay that typical rent takes (0.25), computed among the metros that pass your filters.
 
 ## Checks
 
 **Against PolicyEngine US.** `validation/policyengine_check.py` runs 4,180 cases through [PolicyEngine US](https://github.com/PolicyEngine/policyengine-us), an open source model of federal and state tax law: every state and DC, single and married with one earner, wages from $30,000 to $400,000. State income tax differs by $22 on average (94% of cases within $25), federal by $39, payroll tax by $0, and the four local taxes PolicyEngine models (New York City, Philadelphia, Baltimore City and Marion County) by $3. The first run found real gaps, including five states that changed their tax law in spring 2026 and New York City's school tax credits, all fixed. What remains is explained in [validation/README.md](validation/README.md).
 
-**Test suite** (85 tests, runs offline in about a second):
+**Test suite** (88 tests, runs offline in about a second):
 
 * Federal tax, FICA, state tax and the 2026 law changes against hand calculations, including the phase-outs and recapture rules above.
 * New York State and New York City tax at $100,000 matching PolicyEngine to the cent ($4,859.75 state, $3,174.69 city).
@@ -93,6 +100,7 @@ wheretolive rank --occupation "registered nurses" --by score --min-jobs 1000 --t
 wheretolive rank --occupation "data scientists" --salary 120000 --from Seattle --top 10
 wheretolive rank --occupation 13-2011 --state TX OK LA
 wheretolive remote --salary 187000 --from "San Francisco" --min-metro-jobs 250000
+wheretolive home --occupation "registered nurses" --min-jobs 1000 --top 15
 wheretolive occupations analyst
 ```
 
@@ -108,7 +116,7 @@ python pipeline/download.py --out data/raw --contact you@example.com
 python pipeline/build_dataset.py --raw data/raw
 ```
 
-Zillow publishes every month, so a scheduled GitHub Action (`.github/workflows/refresh-data.yml`) runs `pipeline/refresh_zillow.py` on the 22nd, reruns the tests and opens a pull request with the new rents and home values. The figures in this README use the October 2026 data.
+Zillow publishes every month, so a scheduled GitHub Action (`.github/workflows/refresh-data.yml`) runs `pipeline/refresh_zillow.py` and `pipeline/fetch_housing.py --rate-only` on the 22nd, reruns the tests and opens a pull request with the new rents, home values and mortgage rate. `python pipeline/fetch_housing.py` without the flag also rebuilds the property tax rates from the latest ACS. The figures in this README use the October 2026 data.
 
 `manifest.json` records source vintages and SHA-256 hashes of the inputs. BEA's 2025 price parities are scheduled for December 10, 2026; tax parameters live in `src/wheretolive/data/taxes_2026.json` so a new year is a data change, not a code change.
 
@@ -119,11 +127,12 @@ pipeline/
   download.py          fetch the five public source files
   build_dataset.py     clean, join and compress them; Zillow to metro crosswalk
   refresh_zillow.py    monthly update of rents and home values only
+  fetch_housing.py     property tax rates (ACS) and the 30-year mortgage rate (FRED)
   cbsa_centroids.csv   map coordinates from the Census Gazetteer
 src/wheretolive/
   taxes.py             federal, FICA, state and local tax engine and its inverse
   costs.py             cost of living index and rent update
-  compare.py           equivalent salary, pay at your rank, remote mode, rankings, balanced score
+  compare.py           equivalent salary, pay at your rank, remote mode, home buying, rankings, score
   dataset.py           data loading and fuzzy lookup of metros and occupations
   cli.py, app.py       command line and Streamlit app
   data/                processed data, tax parameters, manifest
@@ -136,6 +145,7 @@ validation/            comparison with PolicyEngine US, results and summary
 * One earner. Federal itemizing counts state and local income tax only, so mortgage interest, property tax and charity are left out, as are child credits and a second income.
 * DC, Georgia, Virginia and Oklahoma require itemizing on the state return when you itemize federally; the model keeps the state standard deduction, which matters only at high incomes. Alabama differs from PolicyEngine by about $450 on average, which is not resolved yet. Missouri's partial deduction for federal tax is not modeled.
 * Remote mode taxes you where you live. Rules that tax remote work where the employer is, such as New York's, are not modeled.
+* Home costs cover mortgage and property tax only. Insurance, HOA dues and mortgage insurance for smaller down payments are left out, and the property tax rate is the metro median, not your county's.
 * Smaller local income taxes outside the listed places (common in Pennsylvania, Ohio, Kentucky and Michigan) are left out.
 * BLS medians describe everyone in the occupation, not a specific level of experience. Use the percentile view to judge where an offer for your level would land.
 * Zillow rents cover 382 of the 387 metros and home values cover 380. Where they are missing, the app uses BEA prices as published and shows no rent or home value.
@@ -146,7 +156,8 @@ validation/            comparison with PolicyEngine US, results and summary
 * U.S. Bureau of Labor Statistics, Occupational Employment and Wage Statistics, May 2025.
 * U.S. Bureau of Economic Analysis, Regional Price Parities by MSA, 2008 to 2024 (released February 19, 2026).
 * Zillow Research: Zillow Home Value Index and Zillow Observed Rent Index, metro level, through October 2026. Housing data provided by Zillow and used with attribution.
-* U.S. Census Bureau, 2024 Gazetteer files (metro coordinates).
+* U.S. Census Bureau, 2024 Gazetteer files (metro coordinates); American Community Survey 2020 to 2024 5-year estimates, tables B25103 and B25077 (property tax).
+* Freddie Mac, Primary Mortgage Market Survey, 30-year fixed rate, via FRED series MORTGAGE30US.
 * IRS Rev. Proc. 2025-32; Social Security Administration 2026 contribution and benefit base; Tax Foundation, State Individual Income Tax Rates and Brackets for 2026; Georgia HB 463, South Carolina Act 110, Utah SB 60, Arkansas SB 1 (First Extraordinary Session) and West Virginia SB 392, all of 2026; PolicyEngine US 2.196.0 parameters; NY Form IT-2105-I (2026); City of Philadelphia, Pittsburgh, Cincinnati, Lexington-Fayette, Detroit and Kansas City tax pages; Comptroller of Maryland 2026 local rates; Indiana Department of Revenue Departmental Notice 1; City of Portland Revenue Division.
 
 ## License

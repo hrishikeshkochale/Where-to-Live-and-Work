@@ -28,7 +28,16 @@ def _path(name: str):
 def metros() -> pd.DataFrame:
     df = pd.read_csv(_path("metros.csv"), dtype={"cbsa": str})
     df["state_list"] = df["states"].str.split("-")
+    tax = pd.read_csv(_path("property_tax.csv"), dtype={"cbsa": str})
+    tax["property_tax_rate"] = tax["median_property_tax"] / tax["median_owner_home_value"]
+    df = df.merge(tax[["cbsa", "property_tax_rate", "property_tax_topcoded"]], on="cbsa", how="left")
     return df.set_index("cbsa", drop=False)
+
+
+@lru_cache(maxsize=1)
+def housing() -> dict:
+    """Current 30-year mortgage rate and the sources of the housing figures."""
+    return json.loads(_path("housing.json").read_text())
 
 
 @lru_cache(maxsize=1)
