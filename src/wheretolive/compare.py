@@ -95,6 +95,15 @@ def ordinal(n: float) -> str:
     return f"{k}{suffix}"
 
 
+def rank_phrase(p: float) -> str:
+    """'at the 63rd percentile', or the tail wording when outside the published range."""
+    if p < 10:
+        return "below the 10th percentile"
+    if p > 90:
+        return "above the 90th percentile"
+    return f"at the {ordinal(p)} percentile"
+
+
 def pay_percentile(salary: float, row: pd.Series) -> float | None:
     """Approximate percentile of ``salary`` within a metro's pay distribution for an occupation.
 
@@ -111,6 +120,62 @@ def pay_percentile(salary: float, row: pd.Series) -> float | None:
     if salary > xs[-1]:
         return 95.0
     return float(np.interp(salary, xs, PERCENTILES))
+
+
+def _pay_points(row: pd.Series) -> np.ndarray | None:
+    pts = [row.get(f"p{p}") for p in PERCENTILES]
+    if any(v is None or pd.isna(v) for v in pts):
+        return None
+    return np.array(pts, dtype=float)
+
+
+@dataclass(frozen=True)
+class RankMatch:
+    """Your pay rank in one metro carried to another."""
+
+    percentile: float  # 5 means below the 10th, 95 means above the 90th
+    salary: float      # pay at the same rank in the destination
+    outside_published_range: bool
+
+
+def rank_matched_salary(salary: float, origin_row: pd.Series, destination_row: pd.Series) -> RankMatch | None:
+    """Pay at the same percentile of the destination's distribution for the occupation.
+
+    Inside the published 10th to 90th percentiles both conversions interpolate
+    linearly. Outside that range the salary is scaled by the ratio of the two
+    metros' 10th (or 90th) percentiles, since BLS publishes no tail values.
+    """
+    o, d = _pay_points(origin_row), _pay_points(destination_row)
+    if o is None or d is None:
+        return None
+    if salary < o[0]:
+        return RankMatch(5.0, salary * d[0] / o[0], True)
+    if salary > o[-1]:
+        return RankMatch(95.0, salary * d[-1] / o[-1], True)
+    p = float(np.interp(salary, o, PERCENTILES))
+    return RankMatch(p, float(np.interp(p, PERCENTILES, d)), False)
+
+
+@dataclass(frozen=True)
+class RankOffer:
+    match: RankMatch
+    tax: TaxBreakdown
+    real_take_home: float
+    vs_today: float  # change in spending power versus today at the matched salary
+
+
+def rank_offer(c: Comparison, soc: str, status: str = "single", include_local: bool = True,
+               method: str = "current") -> RankOffer | None:
+    """What a job at your current pay rank would be worth after moving."""
+    w = data.wages_for(soc)
+    if c.origin.cbsa not in w.index or c.destination.cbsa not in w.index:
+        return None
+    match = rank_matched_salary(c.origin.salary, w.loc[c.origin.cbsa], w.loc[c.destination.cbsa])
+    if match is None:
+        return None
+    t = _taxes_in(match.salary, c.destination.cbsa, c.destination.state, status, include_local)
+    real = t.take_home / (c.destination.price_index / 100.0)
+    return RankOffer(match, t, real, real / c.origin.real_take_home - 1.0)
 
 
 def metro_table(soc: str, status: str = "single", include_local: bool = True,
@@ -163,8 +228,14 @@ def rank_metros(soc: str, by: str = "real_take_home", status: str = "single", in
 
 
 def personal_table(salary: float, origin: str, soc: str, status: str = "single", origin_state: str | None = None,
-                   include_local: bool = True, method: str = "current", min_jobs: int = 200) -> pd.DataFrame:
-    """For every metro: the salary that matches your current life, and how local pay compares to it."""
+                   include_local: bool = True, method: str = "current", min_jobs: int = 200,
+                   sort: str = "rank") -> pd.DataFrame:
+    """For every metro: the salary that matches your current life, and how local pay compares to it.
+
+    ``rank_offer`` is local pay at your current pay rank, so ``rank_offer_vs_needed``
+    estimates how much better or worse off a like-for-like job would leave you.
+    ``sort='rank'`` orders by that; ``sort='median'`` by the local median instead.
+    """
     idx = costs.price_index(method)
     sa = residence_state(origin, origin_state)
     a = _side(origin, sa, salary, status, include_local, idx)
@@ -177,6 +248,49 @@ def personal_table(salary: float, origin: str, soc: str, status: str = "single",
     df["needed_salary"] = needed
     df["median_vs_needed"] = df["p50"].astype(float) / df["needed_salary"] - 1.0
     df["needed_percentile"] = [pay_percentile(r["needed_salary"], r) for _, r in df.iterrows()]
-    df = df.sort_values("median_vs_needed", ascending=False).reset_index(drop=True)
+
+    w = data.wages_for(soc)
+    origin_row = w.loc[origin] if origin in w.index else None
+    offers = [rank_matched_salary(salary, origin_row, r) if origin_row is not None else None
+              for _, r in df.iterrows()]
+    df["rank_offer"] = [o.salary if o else np.nan for o in offers]
+    df["rank_offer_vs_needed"] = df["rank_offer"] / df["needed_salary"] - 1.0
+    df.attrs["origin_percentile"] = pay_percentile(salary, origin_row) if origin_row is not None else None
+
+    key = "rank_offer_vs_needed" if sort == "rank" and origin_row is not None else "median_vs_needed"
+    df = df.sort_values(key, ascending=False, na_position="last").reset_index(drop=True)
     df.index = df.index + 1
     return df
+
+
+def remote_table(salary: float, origin: str, status: str = "single", origin_state: str | None = None,
+                 include_local: bool = True, method: str = "current", min_metro_jobs: int = 0) -> pd.DataFrame:
+    """Keep the same salary and live anywhere: spending power in every metro versus today.
+
+    Taxes follow where you live (the metro's principal state and, when
+    switched on, its local income tax). Employer-state rules such as New
+    York's convenience of the employer test are not modeled.
+    """
+    if salary <= 0:
+        raise ValueError("salary must be positive")
+    idx = costs.price_index(method)
+    sa = residence_state(origin, origin_state)
+    today = _side(origin, sa, salary, status, include_local, idx)
+    m = data.metros()
+    m = m[m["total_jobs"].fillna(0) >= min_metro_jobs]
+    rows = []
+    for cbsa, name, state, states, jobs, rent, home in zip(
+            m["cbsa"], m["name"], m["state"], m["states"], m["total_jobs"], m["rent"], m["home_value"], strict=True):
+        t = _taxes_in(salary, cbsa, state, status, include_local)
+        real = t.take_home / (idx[cbsa] / 100.0)
+        rows.append({"cbsa": cbsa, "name": name, "state": state, "states": states, "total_jobs": jobs,
+                     "price_index": idx[cbsa], "state_tax": t.state, "local_tax": t.local,
+                     "take_home": t.take_home, "real_take_home": real,
+                     "vs_today": real / today.real_take_home - 1.0,
+                     "rent_share": rent * 12 / salary if pd.notna(rent) else np.nan,
+                     "home_price_to_salary": home / salary if pd.notna(home) else np.nan,
+                     "lat": m.at[cbsa, "lat"], "lon": m.at[cbsa, "lon"]})
+    out = pd.DataFrame(rows).sort_values("vs_today", ascending=False).reset_index(drop=True)
+    out.index = out.index + 1
+    out.attrs["today_real_take_home"] = today.real_take_home
+    return out

@@ -4,6 +4,7 @@ Examples:
   wheretolive compare --from "Cleveland, OH" --to "Austin, TX" --salary 95000 --occupation "data scientists"
   wheretolive rank --occupation "registered nurses" --by score --top 15
   wheretolive rank --occupation 15-1252 --salary 120000 --from Chicago
+  wheretolive remote --salary 120000 --from "San Francisco"
   wheretolive occupations nurse
 """
 
@@ -25,7 +26,9 @@ def money(x: float) -> str:
 
 
 def pct(x: float) -> str:
-    return "n/a" if x is None or pd.isna(x) else f"{x:+.1%}"
+    if x is None or pd.isna(x):
+        return "n/a"
+    return f"{0.0 if abs(x) < 0.0005 else x:+.1%}"
 
 
 def cmd_compare(a: argparse.Namespace) -> None:
@@ -60,6 +63,12 @@ def cmd_compare(a: argparse.Namespace) -> None:
                   f"middle half {money(row['p25'])} to {money(row['p75'])}, {int(row['jobs']):,} jobs.")
             if p is not None:
                 print(f"The salary you need sits near the {compare.ordinal(p)} percentile of local pay for this job.")
+            offer = compare.rank_offer(c, soc, a.status, not a.no_local, a.method)
+            if offer is not None:
+                print(f"Your pay sits {compare.rank_phrase(offer.match.percentile)} for this job today. "
+                      f"The same rank in "
+                      f"{c.destination.name} pays about {money(offer.match.salary)}, "
+                      f"{pct(offer.vs_today)} in spending power versus today.")
         else:
             print(f"BLS publishes no pay estimate for {title} in {c.destination.name}.")
 
@@ -74,13 +83,14 @@ def cmd_rank(a: argparse.Namespace) -> None:
         if a.state:
             wanted = {s.upper() for s in a.state}
             df = df[df["states"].str.split("-").map(lambda ss: bool(wanted & set(ss)))]
-        print(f"{title}: where local median pay beats what you need to match {money(a.salary)} "
+        print(f"{title}: where a job at your pay rank beats what you need to match {money(a.salary)} "
               f"in {data.metros().at[origin, 'name']}\n")
         out = pd.DataFrame({
             "Metro": df["name"],
             "Need": df["needed_salary"].map(money),
+            "Pay at your rank": df["rank_offer"].map(money),
+            "Rank pay vs need": df["rank_offer_vs_needed"].map(pct),
             "Local median": df["p50"].map(money),
-            "Median vs need": df["median_vs_needed"].map(pct),
             "Jobs": df["jobs"].map(lambda v: f"{int(v):,}"),
         })
     else:
@@ -97,6 +107,26 @@ def cmd_rank(a: argparse.Namespace) -> None:
             "Rent share": df["rent_to_income"].map(lambda v: "n/a" if pd.isna(v) else f"{v:.0%}"),
             "Score": df["score"],
         })
+    out.index = range(1, len(out) + 1)
+    print(out.head(a.top).to_string())
+
+
+def cmd_remote(a: argparse.Namespace) -> None:
+    origin = data.find_metro(a.origin)
+    df = compare.remote_table(a.salary, origin, a.status, a.from_state, include_local=not a.no_local,
+                              method=a.method, min_metro_jobs=a.min_metro_jobs)
+    if a.state:
+        wanted = {s.upper() for s in a.state}
+        df = df[df["states"].str.split("-").map(lambda ss: bool(wanted & set(ss)))]
+    print(f"Keeping {money(a.salary)} and moving from {data.metros().at[origin, 'name']}: "
+          f"spending power after taxes and prices, versus today\n")
+    out = pd.DataFrame({
+        "Metro": df["name"],
+        "Take home": df["take_home"].map(money),
+        "Cost index": df["price_index"].map(lambda v: f"{v:.1f}"),
+        "Spending power vs today": df["vs_today"].map(pct),
+        "Rent share": df["rent_share"].map(lambda v: "n/a" if pd.isna(v) else f"{v:.0%}"),
+    })
     out.index = range(1, len(out) + 1)
     print(out.head(a.top).to_string())
 
@@ -148,6 +178,17 @@ def build_parser() -> argparse.ArgumentParser:
     r.add_argument("--from-state")
     common(r)
     r.set_defaults(func=cmd_rank)
+
+    rm = sub.add_parser("remote", help="keep your salary, live anywhere: where it buys the most")
+    rm.add_argument("--salary", type=float, required=True)
+    rm.add_argument("--from", dest="origin", required=True)
+    rm.add_argument("--from-state")
+    rm.add_argument("--top", type=int, default=20)
+    rm.add_argument("--min-metro-jobs", type=int, default=100_000,
+                    help="only metros with at least this many jobs in total (a size filter)")
+    rm.add_argument("--state", nargs="*", help="only metros that include these states")
+    common(rm)
+    rm.set_defaults(func=cmd_remote)
 
     o = sub.add_parser("occupations", help="search the occupation list")
     o.add_argument("query", nargs="?")

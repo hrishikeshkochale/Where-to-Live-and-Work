@@ -7,6 +7,12 @@ def test_compare(capsys):
     out = capsys.readouterr().out
     assert "To live the same way in Austin" in out
     assert "percentile" in out
+    assert "The same rank in Austin" in out
+
+
+def test_remote(capsys):
+    assert main(["remote", "--salary", "150000", "--from", "San Francisco", "--top", "5"]) == 0
+    assert "Spending power vs today" in capsys.readouterr().out
 
 
 def test_rank_and_personal(capsys):
