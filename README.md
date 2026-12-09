@@ -9,7 +9,7 @@ This project answers that for 387 U.S. metro areas and 818 occupations. It combi
 ## What it does
 
 * **Compare two metros.** Enter your metro, salary and target metro. The app returns the gross salary that keeps your spending power the same after taxes and local prices, shows every tax line on both sides, and places that salary on the target metro's pay distribution for your occupation.
-* **Rank metros for a profession.** Sort by take home pay in local prices, median pay, job count, job concentration, rent burden, home price to income, or a balanced score with adjustable weights. Filter by state and minimum jobs, see it on a map, download the table.
+* **Rank metros for a profession.** Sort by take home pay in local prices, median pay, job count, job concentration, rent burden, home price to income, net migration, or a balanced score with adjustable weights. Filter by state and minimum jobs, see it on a map, download the table.
 * **Pay at your rank.** BLS medians ignore experience, so the app also finds your current percentile among local workers in your occupation and what the same percentile pays in the other metro. That is closer to the offer you would actually get.
 * **Where my salary goes furthest.** For every metro, the salary you would need and what a job at your pay rank pays there.
 * **Remote: keep my salary.** Same paycheck, live anywhere: spending power in every metro after state and local tax and prices, compared with today.
@@ -49,6 +49,19 @@ For remote workers, keeping a $187,000 salary (the San Francisco median for soft
 
 ![Rank metros](docs/rank.png)
 
+## Do people move to where pay goes further?
+
+Not really. [analysis/migration](analysis/migration) joins IRS county to county migration for 2022 to 2024 to the 387 metros and compares each metro's net domestic migration with the take-home pay of its median worker in U.S. average prices.
+
+![Net migration against real pay and income tax](analysis/migration/net_migration_vs_real_pay.png)
+
+* Metros where the median worker's pay goes further did not gain more people. The raw link is negative and, with controls, close to zero in every sample tried.
+* Income tax matters. Each point of state and local tax on a $100,000 salary goes with 0.08 points less net migration a year after controlling for pay, housing, size and region, and the 79 metros with no income tax at that salary gained 0.66% of residents a year against 0.10% elsewhere.
+* Many movers bring their income: in the 25 fastest growing metros, households moving in report 24% more income per return than those moving out. Retirees and remote workers respond to taxes and climate rather than to the local pay scale.
+* Among the 46 metros with a million or more residents, Miami, San Jose, Los Angeles, New York and San Francisco lost about 1% of residents a year; Jacksonville, Raleigh, Charlotte, Nashville and Austin gained the most.
+
+The popular destinations and the places where your pay goes furthest are different lists, so the Rank tab and `wheretolive rank` now show both.
+
 ## How the numbers work
 
 **Same life, different city.** Take home pay in metro A divided by A's cost of living index is the spending power to match. The app searches for the gross salary in metro B whose take home pay, divided by B's index, is equal. Because the tax schedule is inverted numerically (bisection), differences in progressive state brackets and local taxes are part of the answer rather than an afterthought.
@@ -75,13 +88,14 @@ For remote workers, keeping a $187,000 salary (the San Francisco median for soft
 
 **Against PolicyEngine US.** `validation/policyengine_check.py` runs 4,180 cases through [PolicyEngine US](https://github.com/PolicyEngine/policyengine-us), an open source model of federal and state tax law: every state and DC, single and married with one earner, wages from $30,000 to $400,000. State income tax differs by $22 on average (94% of cases within $25), federal by $39, payroll tax by $0, and the four local taxes PolicyEngine models (New York City, Philadelphia, Baltimore City and Marion County) by $3. The first run found real gaps, including five states that changed their tax law in spring 2026 and New York City's school tax credits, all fixed. What remains is explained in [validation/README.md](validation/README.md).
 
-**Test suite** (88 tests, runs offline in about a second):
+**Test suite** (92 tests, runs offline in about a second):
 
 * Federal tax, FICA, state tax and the 2026 law changes against hand calculations, including the phase-outs and recapture rules above.
 * New York State and New York City tax at $100,000 matching PolicyEngine to the cent ($4,859.75 state, $3,174.69 city).
 * The processed pay data against the raw BLS file: a spot check of 2,000 random metro and occupation rows during the build matched exactly on jobs, median pay and location quotient, and Austin software developers (31,960 jobs, $134,120 median) are pinned in a test.
 * Inverting the tax schedule returns the target take home pay within a dollar, a move from A to B and back returns the starting salary, and the "current" cost index differs from BEA's only through the housing term.
 * Every local tax points at a metro in the right state, and every metro's states have tax parameters.
+* The migration builder reproduces the IRS figures for Autauga County, AL, and moves between two counties of one metro cancel.
 
 ## Quick start
 
@@ -99,6 +113,7 @@ wheretolive compare --from Chicago --to Austin --salary 134000 --occupation "sof
 wheretolive rank --occupation "registered nurses" --by score --min-jobs 1000 --top 15
 wheretolive rank --occupation "data scientists" --salary 120000 --from Seattle --top 10
 wheretolive rank --occupation 13-2011 --state TX OK LA
+wheretolive rank --occupation "software developers" --by net_migration_rate --min-jobs 5000
 wheretolive remote --salary 187000 --from "San Francisco" --min-metro-jobs 250000
 wheretolive home --occupation "registered nurses" --min-jobs 1000 --top 15
 wheretolive occupations analyst
@@ -118,6 +133,8 @@ python pipeline/build_dataset.py --raw data/raw
 
 Zillow publishes every month, so a scheduled GitHub Action (`.github/workflows/refresh-data.yml`) runs `pipeline/refresh_zillow.py` and `pipeline/fetch_housing.py --rate-only` on the 22nd, reruns the tests and opens a pull request with the new rents, home values and mortgage rate. `python pipeline/fetch_housing.py` without the flag also rebuilds the property tax rates from the latest ACS. The figures in this README use the October 2026 data.
 
+The migration figures come from `pipeline/build_migration.py`, which downloads the IRS and Census files, writes the analysis inputs and the app's `migration.csv`; `analysis/migration/migration.py` then rebuilds the tables and chart. IRS publishes a new year of migration data each spring.
+
 `manifest.json` records source vintages and SHA-256 hashes of the inputs. BEA's 2025 price parities are scheduled for December 10, 2026; tax parameters live in `src/wheretolive/data/taxes_2026.json` so a new year is a data change, not a code change.
 
 ## Project layout
@@ -128,6 +145,7 @@ pipeline/
   build_dataset.py     clean, join and compress them; Zillow to metro crosswalk
   refresh_zillow.py    monthly update of rents and home values only
   fetch_housing.py     property tax rates (ACS) and the 30-year mortgage rate (FRED)
+  build_migration.py   IRS county migration summed to metros, plus analysis inputs
   cbsa_centroids.csv   map coordinates from the Census Gazetteer
 src/wheretolive/
   taxes.py             federal, FICA, state and local tax engine and its inverse
@@ -138,6 +156,7 @@ src/wheretolive/
   data/                processed data, tax parameters, manifest
 tests/                 offline tests
 validation/            comparison with PolicyEngine US, results and summary
+analysis/migration/    do people move to where pay goes further? data, script, results, chart
 ```
 
 ## Limits worth knowing
@@ -157,6 +176,7 @@ validation/            comparison with PolicyEngine US, results and summary
 * U.S. Bureau of Economic Analysis, Regional Price Parities by MSA, 2008 to 2024 (released February 19, 2026).
 * Zillow Research: Zillow Home Value Index and Zillow Observed Rent Index, metro level, through October 2026. Housing data provided by Zillow and used with attribution.
 * U.S. Census Bureau, 2024 Gazetteer files (metro coordinates); American Community Survey 2020 to 2024 5-year estimates, tables B25103 and B25077 (property tax).
+* IRS Statistics of Income, U.S. Population Migration Data, 2022 to 2023 and 2023 to 2024 (county files); U.S. Census Bureau delineation file list 1, July 2023.
 * Freddie Mac, Primary Mortgage Market Survey, 30-year fixed rate, via FRED series MORTGAGE30US.
 * IRS Rev. Proc. 2025-32; Social Security Administration 2026 contribution and benefit base; Tax Foundation, State Individual Income Tax Rates and Brackets for 2026; Georgia HB 463, South Carolina Act 110, Utah SB 60, Arkansas SB 1 (First Extraordinary Session) and West Virginia SB 392, all of 2026; PolicyEngine US 2.196.0 parameters; NY Form IT-2105-I (2026); City of Philadelphia, Pittsburgh, Cincinnati, Lexington-Fayette, Detroit and Kansas City tax pages; Comptroller of Maryland 2026 local rates; Indiana Department of Revenue Departmental Notice 1; City of Portland Revenue Division.
 

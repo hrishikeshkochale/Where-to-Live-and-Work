@@ -19,7 +19,8 @@ import pandas as pd
 from . import compare
 from . import dataset as data
 
-SORT_CHOICES = ["real_take_home", "score", "p50", "jobs", "lq", "rent_to_income", "price_to_income", "price_index"]
+SORT_CHOICES = ["real_take_home", "score", "p50", "jobs", "lq", "rent_to_income", "price_to_income", "price_index",
+                "net_migration_rate"]
 
 
 def money(x: float) -> str:
@@ -106,6 +107,7 @@ def cmd_rank(a: argparse.Namespace) -> None:
             "Real take home": df["real_take_home"].map(money),
             "Jobs": df["jobs"].map(lambda v: f"{int(v):,}"),
             "Rent share": df["rent_to_income"].map(lambda v: "n/a" if pd.isna(v) else f"{v:.0%}"),
+            "Net migration": df["net_migration_rate"].map(pct),
             "Score": df["score"],
         })
     out.index = range(1, len(out) + 1)

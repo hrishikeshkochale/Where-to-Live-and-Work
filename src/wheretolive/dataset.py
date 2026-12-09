@@ -31,6 +31,8 @@ def metros() -> pd.DataFrame:
     tax = pd.read_csv(_path("property_tax.csv"), dtype={"cbsa": str})
     tax["property_tax_rate"] = tax["median_property_tax"] / tax["median_owner_home_value"]
     df = df.merge(tax[["cbsa", "property_tax_rate", "property_tax_topcoded"]], on="cbsa", how="left")
+    mig = pd.read_csv(_path("migration.csv"), dtype={"cbsa": str})
+    df = df.merge(mig[["cbsa", "net_migration_rate", "net_migrants"]], on="cbsa", how="left")
     return df.set_index("cbsa", drop=False)
 
 
