@@ -29,7 +29,15 @@ SORTS = {
     "Job concentration (location quotient)": "lq",
     "Lowest rent share of median pay": "rent_to_income",
     "Lowest home price to median pay": "price_to_income",
+    "Net migration (people moving in)": "net_migration_rate",
 }
+
+
+def signed_pct(x) -> str:
+    """+1.2% style, with no negative zero."""
+    if x is None or pd.isna(x):
+        return "n/a"
+    return f"{0.0 if abs(x) < 0.0005 else x:+.1%}"
 
 
 def money(x) -> str:
@@ -234,6 +242,10 @@ with tab_compare:
         st.caption(f"Buying the typical home in {b.name.split(',')[0]} with 20% down at the {rate_note}: about "
                    f"{money(home_b.monthly)} a month for mortgage and property tax, "
                    f"{home_b.monthly * 12 / b.salary:.0%} of the salary you need. See the Buy a home tab.")
+    mig_a, mig_b = m.at[origin, "net_migration_rate"], m.at[dest, "net_migration_rate"]
+    if pd.notna(mig_a) and pd.notna(mig_b):
+        st.caption(f"Net domestic migration, tax years 2022 to 2024 (IRS): {b.name.split(',')[0]} "
+                   f"{signed_pct(mig_b)} of residents a year, {a.name.split(',')[0]} {signed_pct(mig_a)}.")
 
 # Rank ------------------------------------------------------------------------------------------
 with tab_rank:
@@ -263,14 +275,16 @@ with tab_rank:
             "Median pay": show["p50"].map(money),
             "Take home": show["take_home"].map(money),
             "Cost index": show["price_index"].map(lambda v: f"{v:.1f}"),
-            "Take home in U.S. prices": show["real_take_home"].map(money),
+            "Real take home": show["real_take_home"].map(money),
             "Jobs": show["jobs"].map(lambda v: f"{int(v):,}"),
             "Concentration": show["lq"].map(lambda v: "n/a" if pd.isna(v) else f"{v:.2f}"),
             "Rent share": show["rent_to_income"].map(lambda v: "n/a" if pd.isna(v) else f"{v:.0%}"),
+            "Net migration": show["net_migration_rate"].map(signed_pct),
             "Score": show["score"].map(lambda v: f"{v:.1f}"),
         })
         table.index = range(1, len(table) + 1)
-        st.dataframe(table, use_container_width=True, height=35 * (len(table) + 1) + 3)
+        st.dataframe(table, use_container_width=True, height=35 * (len(table) + 1) + 3,
+                     column_config={"Metro": st.column_config.TextColumn("Metro", width="medium")})
         st.download_button("Download all rows as CSV", df.drop(columns=["lat", "lon"]).to_csv(index=False),
                            file_name=f"metros_{soc}.csv", mime="text/csv")
 
@@ -426,6 +440,11 @@ metro by interpolating BLS's published 10th, 25th, 50th, 75th and 90th percentil
 **Housing.** Zillow Home Value Index (typical home, middle tier) and Zillow Observed Rent Index, metro level.
 Home buying uses Freddie Mac's weekly 30-year rate and each metro's effective property tax rate from the
 Census Bureau's 2020 to 2024 American Community Survey (median real estate taxes paid over median home value).
+
+**Who is moving.** IRS county to county migration for tax years 2022 to 2023 and 2023 to 2024, summed to
+metros so moves within a metro cancel: people moving in from elsewhere in the U.S. minus people moving out, as
+a share of residents, averaged over the two years. The repository's migration analysis tests whether people
+move toward metros where pay goes further.
 
 **Not modeled.** Mortgage interest and other itemized deductions, credits for children, Missouri's partial
 deduction for federal tax, states that require itemizing on the state return when you itemize federally,

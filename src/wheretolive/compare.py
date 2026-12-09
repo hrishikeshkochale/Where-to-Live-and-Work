@@ -184,7 +184,7 @@ def metro_table(soc: str, status: str = "single", include_local: bool = True,
     m = data.metros()
     w = data.wages_for(soc)
     idx = costs.price_index(method)
-    df = m[["cbsa", "name", "state", "states", "lat", "lon", "rent", "home_value"]].join(
+    df = m[["cbsa", "name", "state", "states", "lat", "lon", "rent", "home_value", "net_migration_rate"]].join(
         w[["jobs", "jobs_per_1000", "lq", "p10", "p25", "p50", "p75", "p90", "mean", "topcoded"]], how="inner")
     df = df[df["jobs"].fillna(0) >= min_jobs].copy()
     df["price_index"] = idx.reindex(df.index)
