@@ -2,13 +2,19 @@
 
 from __future__ import annotations
 
+import sys
+from pathlib import Path
+
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
-from wheretolive import compare, costs
-from wheretolive import dataset as data
-from wheretolive.taxes import params as tax_params
+# Hosted copies (for example Streamlit Community Cloud) run this file without installing the package.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from wheretolive import compare, costs  # noqa: E402
+from wheretolive import dataset as data  # noqa: E402
+from wheretolive.taxes import params as tax_params  # noqa: E402
 
 st.set_page_config(page_title="Where to live and work", layout="wide")
 

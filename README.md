@@ -68,7 +68,7 @@ For remote workers, keeping a $187,000 salary (the San Francisco median for soft
 
 **Against PolicyEngine US.** `validation/policyengine_check.py` runs 4,180 cases through [PolicyEngine US](https://github.com/PolicyEngine/policyengine-us), an open source model of federal and state tax law: every state and DC, single and married with one earner, wages from $30,000 to $400,000. State income tax differs by $22 on average (94% of cases within $25), federal by $39, payroll tax by $0, and the four local taxes PolicyEngine models (New York City, Philadelphia, Baltimore City and Marion County) by $3. The first run found real gaps, including five states that changed their tax law in spring 2026 and New York City's school tax credits, all fixed. What remains is explained in [validation/README.md](validation/README.md).
 
-**Test suite** (84 tests, runs offline in about a second):
+**Test suite** (85 tests, runs offline in about a second):
 
 * Federal tax, FICA, state tax and the 2026 law changes against hand calculations, including the phase-outs and recapture rules above.
 * New York State and New York City tax at $100,000 matching PolicyEngine to the cent ($4,859.75 state, $3,174.69 city).
@@ -82,6 +82,8 @@ For remote workers, keeping a $187,000 salary (the San Francisco median for soft
 pip install -e ".[app]"
 streamlit run src/wheretolive/app.py
 ```
+
+The app also runs on Streamlit Community Cloud straight from this repository: main branch, entry file `src/wheretolive/app.py`, dependencies from `requirements.txt`.
 
 Command line:
 
@@ -106,6 +108,8 @@ python pipeline/download.py --out data/raw --contact you@example.com
 python pipeline/build_dataset.py --raw data/raw
 ```
 
+Zillow publishes every month, so a scheduled GitHub Action (`.github/workflows/refresh-data.yml`) runs `pipeline/refresh_zillow.py` on the 22nd, reruns the tests and opens a pull request with the new rents and home values. The figures in this README use the October 2026 data.
+
 `manifest.json` records source vintages and SHA-256 hashes of the inputs. BEA's 2025 price parities are scheduled for December 10, 2026; tax parameters live in `src/wheretolive/data/taxes_2026.json` so a new year is a data change, not a code change.
 
 ## Project layout
@@ -114,6 +118,7 @@ python pipeline/build_dataset.py --raw data/raw
 pipeline/
   download.py          fetch the five public source files
   build_dataset.py     clean, join and compress them; Zillow to metro crosswalk
+  refresh_zillow.py    monthly update of rents and home values only
   cbsa_centroids.csv   map coordinates from the Census Gazetteer
 src/wheretolive/
   taxes.py             federal, FICA, state and local tax engine and its inverse
