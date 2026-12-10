@@ -15,6 +15,7 @@ This project answers that for 387 U.S. metro areas and 818 occupations. It combi
 * **Remote: keep my salary.** Same paycheck, live anywhere: spending power in every metro after state and local tax and prices, compared with today.
 * **Pay outlook.** Where the median for your occupation in the target metro has been since 2021, where it is likely to be in May 2028 with a backtested range, and BLS's national job projections for 2025 to 2035.
 * **Buy a home.** The monthly mortgage and property tax on each metro's typical home at today's 30-year rate, the income that payment needs, and how far the local median pay for your occupation clears it or falls short.
+* **Ask Claude.** Type a question such as "I earn $120,000 as a nurse in Chicago; where in Texas would that go furthest?" Claude answers by calling this project's own functions, so every figure matches the other tabs, and shows the calculations it ran. Uses your own Anthropic API key.
 * **Command line.** Everything above is also a CLI for scripting.
 
 ## Findings for the five featured professions
@@ -97,19 +98,22 @@ Only roughly, and not from local trends. [analysis/forecast](analysis/forecast) 
 
 **Pay outlook.** Today's median grown at the job-weighted average growth of U.S. occupation medians from May 2023 to May 2025 (3.5% a year). The likely range is the 10th to 90th percentile of outcomes around that pace in backtests on May 2021 to May 2025 data, by the number of jobs in the metro and occupation. History comes from the OEWS files for May 2021 to May 2025; BLS moved to the 2023 metro boundaries in May 2024, so the 21 metros with new codes, mostly in New England, are mapped forward and flagged. National job growth is from BLS Employment Projections 2025 to 2035.
 
+**Ask Claude.** The assistant (`src/wheretolive/assistant.py`) gives Claude five tools that wrap the model: compare two metros, rank metros for an occupation, remote mode, a metro profile (prices, taxes, home costs, migration, pay outlook) and occupation search. Its instructions require a tool call for every figure, state the defaults (single filer, local taxes on) and ask it to say what the model leaves out. The app holds your API key only in the browser session and sends it only to Anthropic; whoever hosts the app can instead set `ANTHROPIC_API_KEY` in Streamlit secrets. Claude Sonnet 5.5 is the default, with Haiku 5.5 and Opus 5.5 to choose from.
+
 **Balanced score.** The average of percentile ranks for take home pay in local prices (weight 0.5), the log of job count (0.25) and the share of median pay that typical rent takes (0.25), computed among the metros that pass your filters.
 
 ## Checks
 
 **Against PolicyEngine US.** `validation/policyengine_check.py` runs 4,180 cases through [PolicyEngine US](https://github.com/PolicyEngine/policyengine-us), an open source model of federal and state tax law: every state and DC, single and married with one earner, wages from $30,000 to $400,000. State income tax differs by $22 on average (94% of cases within $25), federal by $39, payroll tax by $0, and the four local taxes PolicyEngine models (New York City, Philadelphia, Baltimore City and Marion County) by $3. The first run found real gaps, including five states that changed their tax law in spring 2026 and New York City's school tax credits, all fixed. What remains is explained in [validation/README.md](validation/README.md).
 
-**Test suite** (100 tests, runs offline in about a second):
+**Test suite** (109 tests, runs offline in about a second):
 
 * Federal tax, FICA, state tax and the 2026 law changes against hand calculations, including the phase-outs and recapture rules above.
 * New York State and New York City tax at $100,000 matching PolicyEngine to the cent ($4,859.75 state, $3,174.69 city).
 * The processed pay data against the raw BLS file: a spot check of 2,000 random metro and occupation rows during the build matched exactly on jobs, median pay and location quotient, and Austin software developers (31,960 jobs, $134,120 median) are pinned in a test.
 * Inverting the tax schedule returns the target take home pay within a dollar, a move from A to B and back returns the starting salary, and the "current" cost index differs from BEA's only through the housing term.
 * Every local tax points at a metro in the right state, and every metro's states have tax parameters.
+* The assistant's tool loop runs against a scripted client and, through the Anthropic Python SDK with a mocked network, checks the exact request it sends: system prompt, tool definitions, tool results matched to their calls, and conversation history.
 * The pay outlook grows at the stated pace, its ranges widen with the horizon and narrow with metro size, history for Austin software developers matches the 2025 data, and the history builder maps New England's old codes forward and skips Excel lock files inside BLS zips.
 * The migration builder reproduces the IRS figures for Autauga County, AL, and moves between two counties of one metro cancel.
 
@@ -120,7 +124,7 @@ pip install -e ".[app]"
 streamlit run src/wheretolive/app.py
 ```
 
-The app also runs on Streamlit Community Cloud straight from this repository: main branch, entry file `src/wheretolive/app.py`, dependencies from `requirements.txt`.
+The app also runs on Streamlit Community Cloud straight from this repository: main branch, entry file `src/wheretolive/app.py`, dependencies from `requirements.txt`. The Ask Claude tab works with each visitor's own key; to supply one for everyone, add `ANTHROPIC_API_KEY` to the app's secrets. For the assistant on the command line, `pip install -e ".[assistant]"`.
 
 Command line:
 
@@ -132,6 +136,7 @@ wheretolive rank --occupation 13-2011 --state TX OK LA
 wheretolive rank --occupation "software developers" --by net_migration_rate --min-jobs 5000
 wheretolive remote --salary 187000 --from "San Francisco" --min-metro-jobs 250000
 wheretolive home --occupation "registered nurses" --min-jobs 1000 --top 15
+ANTHROPIC_API_KEY=... wheretolive ask "Where would a nurse's pay go furthest in Texas?" --show-tools
 wheretolive occupations analyst
 ```
 
@@ -171,6 +176,7 @@ src/wheretolive/
   costs.py             cost of living index and rent update
   compare.py           equivalent salary, pay at your rank, remote mode, home buying, rankings, score
   forecast.py          pay outlook: projection, likely range, history, national job outlook
+  assistant.py         Ask Claude: tool definitions, tool runner and the conversation loop
   dataset.py           data loading and fuzzy lookup of metros and occupations
   cli.py, app.py       command line and Streamlit app
   data/                processed data, tax parameters, manifest
@@ -186,6 +192,7 @@ analysis/forecast/     can recent trends forecast a metro's pay? backtests, resu
 * DC, Georgia, Virginia and Oklahoma require itemizing on the state return when you itemize federally; the model keeps the state standard deduction, which matters only at high incomes. Alabama differs from PolicyEngine by about $450 on average, which is not resolved yet. Missouri's partial deduction for federal tax is not modeled.
 * Remote mode taxes you where you live. Rules that tax remote work where the employer is, such as New York's, are not modeled.
 * The pay outlook assumes national pay keeps its recent pace; it says nothing about a boom or a slowdown, and BLS cautions against reading its yearly estimates as a time series.
+* The assistant can still misread a question. It names the metro it used and shows the calculations it ran, so a wrong reading is easy to spot.
 * Home costs cover mortgage and property tax only. Insurance, HOA dues and mortgage insurance for smaller down payments are left out, and the property tax rate is the metro median, not your county's.
 * Smaller local income taxes outside the listed places (common in Pennsylvania, Ohio, Kentucky and Michigan) are left out.
 * BLS medians describe everyone in the occupation, not a specific level of experience. Use the percentile view to judge where an offer for your level would land.

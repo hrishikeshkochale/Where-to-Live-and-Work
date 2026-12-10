@@ -12,7 +12,7 @@ import streamlit as st
 # Hosted copies (for example Streamlit Community Cloud) run this file without installing the package.
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from wheretolive import compare, costs, forecast  # noqa: E402
+from wheretolive import assistant, compare, costs, forecast  # noqa: E402
 from wheretolive import dataset as data  # noqa: E402
 from wheretolive.taxes import params as tax_params  # noqa: E402
 
@@ -195,9 +195,9 @@ st.sidebar.caption(f"Pay: BLS OEWS {man['oews']['release']}. Prices: BEA RPP {ma
 st.title("Where to live and work")
 st.write(f"Pay, taxes and prices for **{title}** across {len(data.metros())} U.S. metros.")
 
-tab_compare, tab_rank, tab_stretch, tab_remote, tab_home, tab_method = st.tabs(
+tab_compare, tab_rank, tab_stretch, tab_remote, tab_home, tab_ask, tab_method = st.tabs(
     ["Compare two metros", "Rank metros", "Where my salary goes furthest", "Remote: keep my salary",
-     "Buy a home", "Method and sources"])
+     "Buy a home", "Ask Claude", "Method and sources"])
 
 # Compare ---------------------------------------------------------------------------------------
 with tab_compare:
@@ -226,7 +226,7 @@ with tab_compare:
         ("Take home pay", money(a.tax.take_home), money(b.tax.take_home)),
         ("Take home in U.S. average prices", money(a.real_take_home), money(b.real_take_home)),
     ]
-    st.dataframe(pd.DataFrame(rows, columns=["", a.name, b.name]).set_index(""), use_container_width=True)
+    st.dataframe(pd.DataFrame(rows, columns=["", a.name, b.name]).set_index(""), width="stretch")
 
     st.subheader(f"How that salary compares with local pay for {title.lower()}")
     if dest in w.index:
@@ -235,7 +235,7 @@ with tab_compare:
         lead = (f"The salary you need sits near the **{compare.ordinal(pctile)} percentile** of local pay. "
                 if pctile else "")
         st.write(lead + f"Median pay there is **{money(row['p50'])}** across **{int(row['jobs']):,} jobs**.")
-        st.plotly_chart(pay_range_chart(row, b.salary, "Local median"), use_container_width=True)
+        st.plotly_chart(pay_range_chart(row, b.salary, "Local median"), width="stretch")
         if row["topcoded"]:
             st.caption("BLS reports some wages here only as $239,200 or more, so the top of this range may be higher.")
         offer = compare.rank_offer(c, soc, status, local, method)
@@ -256,7 +256,7 @@ with tab_compare:
         place = b.name.split(",")[0]
         st.subheader(f"Pay outlook for {title.lower()} in {place}")
         hist = forecast.history(dest, soc)
-        st.plotly_chart(outlook_chart(hist, proj, place), use_container_width=True)
+        st.plotly_chart(outlook_chart(hist, proj, place), width="stretch")
         st.write(f"If pay grows at the recent national pace for a typical job ({proj.pace:.1%} a year, May 2023 to "
                  f"May 2025), the median here would be about **{money(proj.median)}** by May {proj.year}, "
                  f"likely between {money(proj.low)} and {money(proj.high)}.")
@@ -319,7 +319,7 @@ with tab_rank:
     if df.empty:
         st.warning("No metros match. Lower the minimum jobs or clear the state filter.")
     else:
-        st.plotly_chart(us_map(df, "real_take_home", "Take home in U.S. prices"), use_container_width=True)
+        st.plotly_chart(us_map(df, "real_take_home", "Take home in U.S. prices"), width="stretch")
         show = df.head(top_n)
         table = pd.DataFrame({
             "Metro": show["name"],
@@ -334,7 +334,7 @@ with tab_rank:
             "Score": show["score"].map(lambda v: f"{v:.1f}"),
         })
         table.index = range(1, len(table) + 1)
-        st.dataframe(table, use_container_width=True, height=35 * (len(table) + 1) + 3,
+        st.dataframe(table, width="stretch", height=35 * (len(table) + 1) + 3,
                      column_config={"Metro": st.column_config.TextColumn("Metro", width="medium")})
         st.download_button("Download all rows as CSV", df.drop(columns=["lat", "lon"]).to_csv(index=False),
                            file_name=f"metros_{soc}.csv", mime="text/csv")
@@ -356,11 +356,11 @@ with tab_stretch:
                  f"at your current pay rank ({compare.rank_phrase(p.attrs['origin_percentile'])} where you live). "
                  "Blue means a like-for-like job beats what you need.")
         st.plotly_chart(us_map(p, "rank_offer_vs_needed", "Pay at your rank vs need", diverging=True),
-                        use_container_width=True)
+                        width="stretch")
     else:
         st.write(f"BLS has no pay data for {title.lower()} where you live, so this compares with each metro's "
                  "median instead. Blue means typical local pay beats what you need.")
-        st.plotly_chart(us_map(p, "median_vs_needed", "Median vs need", diverging=True), use_container_width=True)
+        st.plotly_chart(us_map(p, "median_vs_needed", "Median vs need", diverging=True), width="stretch")
     show = p.head(30)
     cols = {
         "Metro": show["name"],
@@ -376,7 +376,7 @@ with tab_stretch:
     })
     table = pd.DataFrame(cols)
     table.index = range(1, len(table) + 1)
-    st.dataframe(table, use_container_width=True, height=35 * (len(table) + 1) + 3)
+    st.dataframe(table, width="stretch", height=35 * (len(table) + 1) + 3)
 
 # Remote ----------------------------------------------------------------------------------------
 with tab_remote:
@@ -404,7 +404,7 @@ with tab_remote:
         st.warning("No metros match. Pick a smaller size or clear the state filter.")
     else:
         st.plotly_chart(us_map(rt, "vs_today", "Spending power vs today", diverging=True, size_col="total_jobs",
-                               size_label="Jobs in metro"), use_container_width=True)
+                               size_label="Jobs in metro"), width="stretch")
         show = rt.head(30)
         table = pd.DataFrame({
             "Metro": show["name"],
@@ -416,7 +416,7 @@ with tab_remote:
             "Home price to salary": show["home_price_to_salary"].map(lambda v: "n/a" if pd.isna(v) else f"{v:.1f}x"),
         })
         table.index = range(1, len(table) + 1)
-        st.dataframe(table, use_container_width=True, height=35 * (len(table) + 1) + 3)
+        st.dataframe(table, width="stretch", height=35 * (len(table) + 1) + 3)
 
 # Buy a home ------------------------------------------------------------------------------------
 with tab_home:
@@ -435,7 +435,7 @@ with tab_home:
         st.warning("No metros match. Lower the minimum jobs.")
     else:
         st.plotly_chart(us_map(ht, "median_vs_needed", "Median pay vs income needed", diverging=True,
-                               size_col="jobs"), use_container_width=True)
+                               size_col="jobs"), width="stretch")
         show = ht.head(30)
         table = pd.DataFrame({
             "Metro": show["name"],
@@ -449,13 +449,52 @@ with tab_home:
             "Median vs needed": show["median_vs_needed"].map(lambda v: f"{v:+.0%}"),
         })
         table.index = range(1, len(table) + 1)
-        st.dataframe(table, use_container_width=True, height=35 * (len(table) + 1) + 3)
+        st.dataframe(table, width="stretch", height=35 * (len(table) + 1) + 3)
         st.caption("Excludes homeowners insurance, HOA dues and mortgage insurance. Property tax uses each metro's "
                    "effective rate from the Census Bureau's 2020 to 2024 American Community Survey (median taxes "
                    "paid divided by median home value); ACS caps reported taxes at $10,000, which understates the "
                    "rate in a few very expensive metros.")
 
 # Method ----------------------------------------------------------------------------------------
+with tab_ask:
+    st.write("Ask about pay, taxes, prices, homes or a move in plain English. Claude answers by running this app's "
+             "own calculations, so the figures match the other tabs.")
+    try:
+        hosted_key = st.secrets["ANTHROPIC_API_KEY"]
+    except Exception:  # no secrets file, or no key in it
+        hosted_key = None
+    k1, k2 = st.columns([2, 1])
+    api_key = hosted_key or k1.text_input(
+        "Your Anthropic API key", type="password",
+        help="Kept only for this browser session and sent only to Anthropic. Create one at console.anthropic.com.")
+    model = k2.selectbox("Model", list(assistant.MODELS), format_func=assistant.MODELS.get)
+    st.session_state.setdefault("chat", [])
+    st.session_state.setdefault("chat_api", [])
+    for msg in st.session_state["chat"]:
+        with st.chat_message(msg["role"]):
+            st.markdown(msg["text"].replace("$", "\\$"))
+            if msg.get("tools"):
+                with st.expander("How this was worked out"):
+                    for name, args in msg["tools"]:
+                        st.code(f"{name}({', '.join(f'{k}={v!r}' for k, v in args.items())})", language="python")
+    question = st.chat_input("For example: I earn $120,000 as a nurse in Chicago. Where would that go furthest?",
+                             disabled=not api_key)
+    if not api_key:
+        st.caption("Paste an API key above to start. Each question costs a few cents of your Anthropic credit.")
+    if question:
+        st.session_state["chat"].append({"role": "user", "text": question})
+        with st.spinner("Working it out"):
+            try:
+                ans = assistant.ask(question, api_key, history=st.session_state["chat_api"], model=model)
+                st.session_state["chat_api"] = ans.messages
+                st.session_state["chat"].append({"role": "assistant", "text": ans.text, "tools": ans.tool_calls})
+            except Exception as e:  # bad key, no credit, network
+                st.session_state["chat"].append({"role": "assistant", "text": f"Claude could not answer: {e}"})
+        st.rerun()
+    if st.session_state["chat"] and st.button("Start over"):
+        st.session_state["chat"], st.session_state["chat_api"] = [], []
+        st.rerun()
+
 with tab_method:
     w8 = costs.implied_weights()
     st.markdown(f"""
