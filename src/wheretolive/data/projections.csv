@@ -1,0 +1,820 @@
+soc,jobs_start,jobs_end,growth_pct,openings_per_year,education
+00-0000,170280800,176198500,3.5,17461800,
+11-1011,291600,300900,3.2,19100,Bachelor's degree
+11-1021,3599000,3780300,5.0,285000,Bachelor's degree
+11-2011,33200,31900,-3.7,2300,Bachelor's degree
+11-2021,421600,450800,6.9,34000,Bachelor's degree
+11-2022,650100,679100,4.5,47300,Bachelor's degree
+11-2032,80800,85400,5.7,6100,Bachelor's degree
+11-2033,48800,51400,5.4,3700,Bachelor's degree
+11-3012,279000,293300,5.2,22000,Bachelor's degree
+11-3013,165900,173500,4.6,14200,Bachelor's degree
+11-3021,685800,793900,15.8,53500,Bachelor's degree
+11-3031,879700,964600,9.7,65600,Bachelor's degree
+11-3051,252100,258600,2.6,17000,Bachelor's degree
+11-3061,88300,91800,4.0,6400,Bachelor's degree
+11-3071,228100,242100,6.1,18300,High school diploma or equivalent
+11-3111,23700,24000,1.1,1600,Bachelor's degree
+11-3121,224900,237400,5.5,16800,Bachelor's degree
+11-3131,50200,53500,6.4,4100,Bachelor's degree
+11-9013,788700,762200,-3.4,70800,High school diploma or equivalent
+11-9021,609100,664300,9.1,49700,Bachelor's degree
+11-9031,91900,89000,-3.1,5200,Bachelor's degree
+11-9032,343800,342700,-0.3,20600,Master's degree
+11-9033,231800,235900,1.8,14500,Master's degree
+11-9039,62000,63000,1.6,3900,Bachelor's degree
+11-9041,220900,233100,5.5,14900,Bachelor's degree
+11-9051,344300,364200,5.8,38800,High school diploma or equivalent
+11-9071,5600,5800,3.6,600,High school diploma or equivalent
+11-9072,43900,46500,6.0,5100,Bachelor's degree
+11-9081,54800,56900,3.8,5500,High school diploma or equivalent
+11-9111,640400,795500,24.2,62300,Bachelor's degree
+11-9121,112200,121500,8.2,9200,Bachelor's degree
+11-9131,13300,13200,-0.3,900,High school diploma or equivalent
+11-9141,460400,477600,3.7,36900,High school diploma or equivalent
+11-9151,231000,247700,7.2,18500,Bachelor's degree
+11-9161,14000,14500,3.9,1100,Bachelor's degree
+11-9171,34800,36200,4.1,2600,Associate's degree
+11-9179,25500,27100,6.2,2000,High school diploma or equivalent
+11-9199,1338800,1404400,4.9,100900,Bachelor's degree
+13-1011,26900,29500,9.7,2400,Bachelor's degree
+13-1020,516100,547000,6.0,47200,Bachelor's degree
+13-1031,376100,355500,-5.5,20900,High school diploma or equivalent
+13-1032,13500,12400,-8.7,700,Postsecondary nondegree award
+13-1041,436400,453100,3.8,32700,Bachelor's degree
+13-1051,226400,219500,-3.1,17600,Bachelor's degree
+13-1071,939700,999700,6.4,73700,Bachelor's degree
+13-1075,66300,67700,2.1,4800,Bachelor's degree
+13-1081,255100,300000,17.6,26600,Bachelor's degree
+13-1082,1094300,1167400,6.7,76500,Bachelor's degree
+13-1111,1077100,1186300,10.1,94100,Bachelor's degree
+13-1121,172100,182100,5.8,16800,Bachelor's degree
+13-1131,140900,148700,5.5,10000,Bachelor's degree
+13-1141,118100,125200,6.0,9000,Bachelor's degree
+13-1151,472500,523700,10.8,46000,Bachelor's degree
+13-1161,952700,1019000,7.0,82000,Bachelor's degree
+13-1199,1157600,1202300,3.9,98700,Bachelor's degree
+13-2011,1595200,1674600,5.0,115300,Bachelor's degree
+13-2020,68400,70700,3.5,5200,Bachelor's degree
+13-2031,50400,51300,1.9,2900,Bachelor's degree
+13-2041,64700,61900,-4.3,3100,Bachelor's degree
+13-2051,377200,404300,7.2,24700,Bachelor's degree
+13-2052,299400,303500,1.4,17100,Bachelor's degree
+13-2053,125600,120800,-3.8,6800,Bachelor's degree
+13-2054,66000,70800,7.4,4800,Bachelor's degree
+13-2061,70000,76500,9.3,4500,Bachelor's degree
+13-2071,31200,32300,3.3,2000,Bachelor's degree
+13-2072,283000,286000,1.1,17100,Bachelor's degree
+13-2081,60100,59500,-1.0,4400,Bachelor's degree
+13-2082,95800,100300,4.7,9400,High school diploma or equivalent
+13-2099,137800,143400,4.1,9400,Bachelor's degree
+15-1211,544400,587200,7.9,32900,Bachelor's degree
+15-1212,192900,233400,21.0,14100,Bachelor's degree
+15-1221,38600,47000,21.8,2900,Master's degree
+15-1231,152500,154400,1.2,9000,Associate's degree
+15-1232,750600,724400,-3.5,39700,"Some college, no degree"
+15-1241,181800,195800,7.7,9600,Bachelor's degree
+15-1242,75000,74900,-0.1,3300,Bachelor's degree
+15-1243,69500,76000,9.4,3900,Bachelor's degree
+15-1244,323600,310400,-4.1,13400,Bachelor's degree
+15-1251,110800,102700,-7.3,4400,Bachelor's degree
+15-1252,1717800,1892600,10.2,95300,Bachelor's degree
+15-1253,187600,198200,5.7,10700,Bachelor's degree
+15-1254,87400,90600,3.8,5300,Bachelor's degree
+15-1255,132700,140800,6.0,8300,Bachelor's degree
+15-1299,471200,495300,5.1,27000,Bachelor's degree
+15-2011,31200,34100,9.2,1500,Bachelor's degree
+15-2021,2200,2200,0.6,100,Master's degree
+15-2031,113100,126600,11.9,7500,Bachelor's degree
+15-2041,31300,34700,11.0,1900,Master's degree
+15-2051,275600,371000,34.6,24800,Bachelor's degree
+15-2099,4000,4200,7.1,200,Bachelor's degree
+17-1011,124600,129900,4.3,6900,Bachelor's degree
+17-1012,23500,24500,4.4,1700,Bachelor's degree
+17-1021,14700,15700,7.4,900,Bachelor's degree
+17-1022,52000,55000,5.8,3100,Bachelor's degree
+17-2011,68700,74400,8.3,3800,Bachelor's degree
+17-2021,1500,1600,6.9,100,Bachelor's degree
+17-2031,23800,25700,7.6,1200,Bachelor's degree
+17-2041,21900,22900,4.7,1100,Bachelor's degree
+17-2051,380600,405100,6.4,22700,Bachelor's degree
+17-2061,76100,83000,9.1,4100,Bachelor's degree
+17-2071,199700,219500,9.9,11400,Bachelor's degree
+17-2072,98200,101800,3.7,4900,Bachelor's degree
+17-2081,39100,41600,6.3,2300,Bachelor's degree
+17-2111,22300,23500,5.4,1200,Bachelor's degree
+17-2112,365100,410600,12.4,23100,Bachelor's degree
+17-2121,8400,8900,6.7,500,Bachelor's degree
+17-2131,23800,25600,7.5,1300,Bachelor's degree
+17-2141,298500,332000,11.2,17800,Bachelor's degree
+17-2151,6200,6400,3.8,300,Bachelor's degree
+17-2161,16600,16600,0.4,800,Bachelor's degree
+17-2171,18500,18800,2.0,1000,Bachelor's degree
+17-2199,166700,173000,3.7,8800,Bachelor's degree
+17-3011,104100,109500,5.2,9100,Associate's degree
+17-3012,18900,18200,-3.4,1400,Associate's degree
+17-3013,42100,39600,-6.0,2900,Associate's degree
+17-3019,15200,14100,-7.3,1000,Associate's degree
+17-3021,11600,12900,11.9,1100,Associate's degree
+17-3022,70900,73200,3.2,6100,Associate's degree
+17-3023,96900,99200,2.4,8100,Associate's degree
+17-3024,15700,16200,2.6,1400,Associate's degree
+17-3025,12500,12900,3.1,1100,Associate's degree
+17-3026,76700,79000,3.1,6600,Associate's degree
+17-3027,36900,37400,1.3,3100,Associate's degree
+17-3028,17000,17800,4.8,1500,Associate's degree
+17-3029,62400,64100,2.8,5400,Associate's degree
+17-3031,58800,62200,5.8,6900,High school diploma or equivalent
+19-1011,3400,3600,5.8,200,Bachelor's degree
+19-1012,14100,14900,6.2,1000,Bachelor's degree
+19-1013,19900,21300,6.7,1400,Bachelor's degree
+19-1021,35200,39500,12.3,2900,Doctoral or professional degree
+19-1022,20100,21400,6.2,1500,Bachelor's degree
+19-1023,19500,20200,3.6,1400,Bachelor's degree
+19-1029,59600,62400,4.7,4300,Bachelor's degree
+19-1031,27700,29200,5.3,2100,Bachelor's degree
+19-1032,13200,13500,2.2,900,Bachelor's degree
+19-1041,12800,15200,18.7,800,Master's degree
+19-1042,181000,203700,12.6,10500,Doctoral or professional degree
+19-1099,8000,8500,6.3,400,Bachelor's degree
+19-2011,2400,2600,7.8,100,Doctoral or professional degree
+19-2012,23200,24800,7.2,1300,Doctoral or professional degree
+19-2021,10700,10900,2.6,800,Bachelor's degree
+19-2031,84900,90300,6.4,5900,Bachelor's degree
+19-2032,8600,9300,8.3,600,Bachelor's degree
+19-2041,93400,99200,6.1,7300,Bachelor's degree
+19-2042,25400,26700,5.1,1800,Bachelor's degree
+19-2043,6300,6400,1.5,400,Bachelor's degree
+19-2099,26600,27100,2.1,1400,Bachelor's degree
+19-3011,18600,19500,4.7,1100,Master's degree
+19-3022,9800,9300,-4.8,600,Master's degree
+19-3033,81300,90900,11.7,4100,Doctoral or professional degree
+19-3034,64000,64500,0.8,3400,Master's degree
+19-3039,60000,61400,2.3,3500,Master's degree
+19-3041,2700,2800,3.8,200,Master's degree
+19-3051,45800,47600,3.9,3200,Master's degree
+19-3091,10200,10800,6.0,800,Master's degree
+19-3092,1500,1500,-2.1,100,Bachelor's degree
+19-3093,3800,3900,3.0,300,Master's degree
+19-3094,6100,6000,-2.0,400,Master's degree
+19-3099,41500,41400,-0.2,2700,Bachelor's degree
+19-4012,19500,20600,5.4,2800,Associate's degree
+19-4013,20800,21800,4.8,3000,Associate's degree
+19-4021,74400,79900,7.4,9400,Bachelor's degree
+19-4031,60000,63000,4.9,7600,Associate's degree
+19-4042,36400,38900,6.9,5300,Associate's degree
+19-4043,7300,7600,3.6,1000,Associate's degree
+19-4044,3000,3000,-1.3,400,Associate's degree
+19-4051,6700,6800,1.1,900,Associate's degree
+19-4061,38400,40400,5.0,4900,Bachelor's degree
+19-4071,32800,32200,-2.1,3800,Associate's degree
+19-4092,20100,22800,13.3,2800,Bachelor's degree
+19-4099,89500,93400,4.4,11200,Associate's degree
+19-5011,143100,169600,18.5,17100,Bachelor's degree
+19-5012,31200,37200,19.4,3800,High school diploma or equivalent
+21-1012,389500,400900,2.9,27800,Master's degree
+21-1013,76300,86600,13.5,6900,Master's degree
+21-1015,96900,99000,2.2,8200,Master's degree
+21-1018,533400,631400,18.4,50500,Master's degree
+21-1019,49800,52700,5.9,4300,Master's degree
+21-1021,405100,422900,4.4,33900,Bachelor's degree
+21-1022,194800,211300,8.5,16900,Master's degree
+21-1023,138900,153200,10.3,12500,Master's degree
+21-1029,77400,79200,2.3,5800,Bachelor's degree
+21-1091,70400,74400,5.6,6900,Bachelor's degree
+21-1092,93700,96500,3.0,7900,Bachelor's degree
+21-1093,463400,497600,7.4,48900,High school diploma or equivalent
+21-1094,64700,72900,12.7,7000,High school diploma or equivalent
+21-1099,118600,125200,5.5,11600,Bachelor's degree
+21-2011,242000,247800,2.4,19200,Bachelor's degree
+21-2021,141900,146600,3.3,13000,Bachelor's degree
+21-2099,113300,115000,1.5,12100,Bachelor's degree
+23-1011,863700,904300,4.7,28700,Doctoral or professional degree
+23-1012,14000,14400,2.8,1500,Doctoral or professional degree
+23-1021,17400,17400,0.0,500,Doctoral or professional degree
+23-1022,10500,11000,4.7,300,Bachelor's degree
+23-1023,25300,26000,2.8,800,Doctoral or professional degree
+23-2011,404900,403800,-0.3,40800,Associate's degree
+23-2093,59800,61100,2.1,5300,High school diploma or equivalent
+23-2099,50200,50000,-0.3,4700,Associate's degree
+25-1011,103600,109700,5.9,7600,Doctoral or professional degree
+25-1021,43900,46100,4.9,3200,Doctoral or professional degree
+25-1022,57100,58100,1.7,3900,Doctoral or professional degree
+25-1031,9700,10000,2.6,700,Doctoral or professional degree
+25-1032,50900,54900,7.8,3900,Doctoral or professional degree
+25-1041,10900,11200,2.9,800,Doctoral or professional degree
+25-1042,62000,66500,7.3,4700,Doctoral or professional degree
+25-1043,1800,1900,2.8,100,Doctoral or professional degree
+25-1051,12000,12300,2.4,800,Doctoral or professional degree
+25-1052,24900,25400,2.3,1700,Doctoral or professional degree
+25-1053,8400,8700,2.7,600,Doctoral or professional degree
+25-1054,16400,16800,2.4,1100,Doctoral or professional degree
+25-1061,6500,6700,2.6,400,Doctoral or professional degree
+25-1062,14300,14700,2.7,1000,Doctoral or professional degree
+25-1063,14600,15000,2.4,1000,Doctoral or professional degree
+25-1064,4100,4200,2.7,300,Doctoral or professional degree
+25-1065,21500,22000,2.5,1500,Doctoral or professional degree
+25-1066,52300,54400,4.0,3700,Doctoral or professional degree
+25-1067,14600,15000,2.2,1000,Doctoral or professional degree
+25-1069,19600,19900,1.6,1300,Doctoral or professional degree
+25-1071,278400,328300,17.9,24900,Doctoral or professional degree
+25-1072,96100,112600,17.1,8500,Doctoral or professional degree
+25-1081,77200,79200,2.5,5300,Doctoral or professional degree
+25-1082,4500,4600,2.7,300,Doctoral or professional degree
+25-1111,15700,15900,1.5,1100,Doctoral or professional degree
+25-1112,25800,26500,2.6,1800,Doctoral or professional degree
+25-1113,16000,16400,2.6,1100,Doctoral or professional degree
+25-1121,116900,119500,2.2,8000,Master's degree
+25-1122,35800,36500,2.1,2400,Doctoral or professional degree
+25-1123,69300,69300,0.0,4500,Doctoral or professional degree
+25-1124,24600,24700,0.2,1600,Doctoral or professional degree
+25-1125,23200,23200,0.0,1500,Doctoral or professional degree
+25-1126,26800,27300,2.0,1800,Doctoral or professional degree
+25-1192,3400,3500,2.4,200,Doctoral or professional degree
+25-1193,15200,15600,2.2,1000,Doctoral or professional degree
+25-1194,123100,122700,-0.3,8000,Bachelor's degree
+25-1199,183200,186800,2.0,12500,Doctoral or professional degree
+25-2011,583200,609400,4.5,66700,Associate's degree
+25-2012,111200,110900,-0.3,11900,Bachelor's degree
+25-2021,1419300,1413400,-0.4,87500,Bachelor's degree
+25-2022,630100,627400,-0.4,38800,Bachelor's degree
+25-2023,16600,16600,-0.5,1000,Bachelor's degree
+25-2031,1087500,1085000,-0.2,63500,Bachelor's degree
+25-2032,110500,110100,-0.4,6400,Bachelor's degree
+25-2051,30500,31300,2.4,2000,Bachelor's degree
+25-2052,259100,258100,-0.4,16400,Bachelor's degree
+25-2057,94800,94400,-0.4,6000,Bachelor's degree
+25-2058,164800,164500,-0.2,10400,Bachelor's degree
+25-2059,34800,35500,1.9,2300,Bachelor's degree
+25-3011,41100,35400,-13.9,3800,Bachelor's degree
+25-3021,419100,433700,3.5,50000,High school diploma or equivalent
+25-3031,556100,567000,2.0,65000,Bachelor's degree
+25-3041,208400,208000,-0.2,34200,"Some college, no degree"
+25-3099,138600,138300,-0.2,15700,Bachelor's degree
+25-4011,10300,10600,3.4,1100,Master's degree
+25-4012,14200,14900,4.9,1600,Master's degree
+25-4013,14000,14500,3.6,1600,Bachelor's degree
+25-4022,142300,145900,2.6,12600,Master's degree
+25-4031,72800,68100,-6.4,10800,Postsecondary nondegree award
+25-9021,9700,9400,-3.2,800,Master's degree
+25-9031,248700,252800,1.6,23100,Master's degree
+25-9044,205500,211000,2.7,25700,Bachelor's degree
+25-9045,1463000,1458000,-0.3,176200,"Some college, no degree"
+25-9099,136800,139300,1.8,12700,Bachelor's degree
+27-1011,140200,146000,4.2,12200,Bachelor's degree
+27-1012,11500,11800,2.0,1000,No formal educational credential
+27-1013,28900,28000,-2.9,2200,Bachelor's degree
+27-1014,51900,51800,-0.3,4200,Bachelor's degree
+27-1019,13000,13200,2.0,1100,No formal educational credential
+27-1021,35400,36300,2.4,2800,Bachelor's degree
+27-1022,32700,32800,0.1,2500,Bachelor's degree
+27-1023,45200,42700,-5.6,5200,High school diploma or equivalent
+27-1024,253100,248800,-1.7,16000,Bachelor's degree
+27-1025,97100,99700,2.7,7700,Bachelor's degree
+27-1026,164800,169200,2.7,17200,High school diploma or equivalent
+27-1027,31600,32000,1.4,2200,Bachelor's degree
+27-1029,29500,29900,1.2,2100,Bachelor's degree
+27-2012,181000,188300,4.0,12100,Bachelor's degree
+27-2021,22900,24100,5.5,2200,No formal educational credential
+27-2022,298800,316900,6.1,36400,Bachelor's degree
+27-2023,18200,19200,5.2,4300,High school diploma or equivalent
+27-2032,4700,4900,3.1,600,High school diploma or equivalent
+27-2041,51100,51700,1.2,4200,Bachelor's degree
+27-3011,21800,20200,-7.6,2000,Bachelor's degree
+27-3023,47100,44300,-5.9,3400,Bachelor's degree
+27-3031,314500,320200,1.8,23000,Bachelor's degree
+27-3041,105000,103800,-1.1,7900,Bachelor's degree
+27-3042,46400,46700,0.8,3200,Bachelor's degree
+27-3043,140300,139900,-0.3,11900,Bachelor's degree
+27-3091,73900,75400,2.0,6000,Bachelor's degree
+27-3092,19900,19900,-0.1,1800,Postsecondary nondegree award
+27-3099,25500,26500,3.9,2000,High school diploma or equivalent
+27-4011,87600,91100,3.9,6600,Postsecondary nondegree award
+27-4012,24100,23300,-3.1,1600,Associate's degree
+27-4014,15000,14600,-3.1,1000,Postsecondary nondegree award
+27-4015,9900,9400,-4.8,600,Postsecondary nondegree award
+27-4021,145000,144000,-0.7,10700,High school diploma or equivalent
+27-4031,32600,33000,1.3,2500,Bachelor's degree
+27-4032,39400,40800,3.7,3100,Bachelor's degree
+27-4099,14000,14300,1.6,1000,High school diploma or equivalent
+29-1011,61700,67000,8.7,2600,Doctoral or professional degree
+29-1021,141900,150000,5.7,4200,Doctoral or professional degree
+29-1022,5600,5900,5.6,200,Doctoral or professional degree
+29-1023,7100,7500,6.0,200,Doctoral or professional degree
+29-1029,5800,5900,1.3,100,Doctoral or professional degree
+29-1031,86300,93000,7.7,5700,Bachelor's degree
+29-1041,45100,49400,9.5,2000,Doctoral or professional degree
+29-1051,325200,342300,5.2,12500,Doctoral or professional degree
+29-1071,168900,204600,21.1,11500,Master's degree
+29-1081,10000,10200,2.0,200,Doctoral or professional degree
+29-1122,169600,194800,14.8,10000,Master's degree
+29-1123,283700,317600,11.9,13400,Doctoral or professional degree
+29-1124,17400,17900,2.8,700,Associate's degree
+29-1125,15600,16300,4.8,1400,Bachelor's degree
+29-1126,142000,154200,8.5,8600,Associate's degree
+29-1127,193400,225500,16.6,12500,Master's degree
+29-1128,21200,23900,12.8,1400,Bachelor's degree
+29-1129,56100,63200,12.6,3600,Bachelor's degree
+29-1131,91100,99600,9.4,3100,Doctoral or professional degree
+29-1141,3465400,3660100,5.6,180800,Bachelor's degree
+29-1151,54500,59800,9.7,2400,Master's degree
+29-1161,8200,9100,11.5,400,Master's degree
+29-1171,336300,474100,41.0,29400,Master's degree
+29-1181,14200,15700,11.0,600,Doctoral or professional degree
+29-1211,41500,43000,3.6,1100,Doctoral or professional degree
+29-1212,18500,19400,4.8,500,Doctoral or professional degree
+29-1213,12200,13000,6.8,400,Doctoral or professional degree
+29-1214,34900,36100,3.2,900,Doctoral or professional degree
+29-1215,114300,118000,3.3,2900,Doctoral or professional degree
+29-1216,73100,76000,4.0,1900,Doctoral or professional degree
+29-1217,11400,12100,6.4,300,Doctoral or professional degree
+29-1218,22800,23200,1.7,500,Doctoral or professional degree
+29-1221,42200,42900,1.5,1000,Doctoral or professional degree
+29-1222,11800,12400,4.8,300,Doctoral or professional degree
+29-1223,30000,32100,7.2,900,Doctoral or professional degree
+29-1224,28700,29600,3.4,700,Doctoral or professional degree
+29-1229,367400,380100,3.4,9400,Doctoral or professional degree
+29-1241,9700,10200,4.5,200,Doctoral or professional degree
+29-1242,15500,16100,4.0,400,Doctoral or professional degree
+29-1243,1300,1300,2.0,0,Doctoral or professional degree
+29-1249,27500,28600,4.0,700,Doctoral or professional degree
+29-1291,14800,16000,8.6,800,Master's degree
+29-1292,225300,243200,8.0,15000,Associate's degree
+29-1299,39600,41800,5.5,1900,Master's degree
+29-2010,343000,352400,2.7,20800,Bachelor's degree
+29-2031,64500,66900,3.7,3400,Associate's degree
+29-2032,92200,105100,13.9,6000,Associate's degree
+29-2033,17400,18200,4.4,800,Associate's degree
+29-2034,234200,246000,5.0,13000,Associate's degree
+29-2035,43900,47300,7.7,2300,Associate's degree
+29-2036,3500,3700,5.0,200,Bachelor's degree
+29-2042,181900,192500,5.8,13800,Postsecondary nondegree award
+29-2043,102200,108000,5.7,4300,Postsecondary nondegree award
+29-2051,32100,32900,2.7,4200,Associate's degree
+29-2052,471200,501300,6.4,44700,High school diploma or equivalent
+29-2053,161500,197500,22.3,17000,Postsecondary nondegree award
+29-2055,118400,124300,5.0,7100,Postsecondary nondegree award
+29-2056,131400,143800,9.4,13400,Associate's degree
+29-2057,72500,88000,21.4,11800,Postsecondary nondegree award
+29-2061,666900,686700,3.0,51800,Postsecondary nondegree award
+29-2072,200700,216300,7.8,14000,Postsecondary nondegree award
+29-2081,74300,77400,4.2,5600,High school diploma or equivalent
+29-2091,9500,10700,12.9,700,Master's degree
+29-2092,11200,13400,19.4,900,High school diploma or equivalent
+29-2099,185600,196400,5.9,12400,Postsecondary nondegree award
+29-9021,42000,48600,15.9,3000,Associate's degree
+29-9091,35200,39600,12.7,2400,Master's degree
+29-9092,4200,4600,10.4,300,Master's degree
+29-9093,24400,25900,6.1,1400,Postsecondary nondegree award
+29-9099,39100,41000,5.1,2200,Postsecondary nondegree award
+31-1120,4677100,5524400,18.1,760500,High school diploma or equivalent
+31-1131,1505900,1544900,2.6,196200,Postsecondary nondegree award
+31-1132,52800,54900,4.0,7200,High school diploma or equivalent
+31-1133,36900,37600,1.9,4900,High school diploma or equivalent
+31-2011,52200,63400,21.5,8100,Associate's degree
+31-2012,4400,4600,3.6,600,High school diploma or equivalent
+31-2021,114100,140400,23.0,18500,Associate's degree
+31-2022,49000,51000,4.0,6400,High school diploma or equivalent
+31-9011,155400,179100,15.3,20400,Postsecondary nondegree award
+31-9091,388600,417400,7.4,53000,Postsecondary nondegree award
+31-9092,833900,941500,12.9,109700,Postsecondary nondegree award
+31-9093,79900,88600,10.8,10700,High school diploma or equivalent
+31-9094,42000,40200,-4.4,6200,Postsecondary nondegree award
+31-9095,39200,39000,-0.7,5100,High school diploma or equivalent
+31-9096,132100,144200,9.1,23200,High school diploma or equivalent
+31-9097,143900,153700,6.8,18000,Postsecondary nondegree award
+31-9099,113900,119400,4.8,14100,High school diploma or equivalent
+33-1011,56300,54800,-2.5,3700,High school diploma or equivalent
+33-1012,160200,165400,3.3,10600,High school diploma or equivalent
+33-1021,101600,105400,3.7,6600,Postsecondary nondegree award
+33-1091,82700,85700,3.7,6800,High school diploma or equivalent
+33-1099,21600,22000,1.9,1700,High school diploma or equivalent
+33-2011,355300,368400,3.7,26800,Postsecondary nondegree award
+33-2021,14700,15300,4.2,1600,Postsecondary nondegree award
+33-2022,3000,3400,13.1,400,High school diploma or equivalent
+33-3011,18000,17700,-1.9,1600,High school diploma or equivalent
+33-3012,397800,368200,-7.4,28400,High school diploma or equivalent
+33-3021,120500,120700,0.2,7800,High school diploma or equivalent
+33-3031,6200,5800,-5.7,500,Bachelor's degree
+33-3041,9400,9300,-1.1,800,High school diploma or equivalent
+33-3051,693200,717300,3.5,51500,High school diploma or equivalent
+33-3052,4400,4500,3.2,300,High school diploma or equivalent
+33-9011,13800,14300,4.0,1500,High school diploma or equivalent
+33-9021,39500,41700,5.5,3200,High school diploma or equivalent
+33-9031,9800,9600,-1.8,1100,High school diploma or equivalent
+33-9032,1294300,1305600,0.9,156000,High school diploma or equivalent
+33-9091,94800,98100,3.5,17300,No formal educational credential
+33-9092,162000,170800,5.5,45400,No formal educational credential
+33-9093,53500,51200,-4.2,4500,High school diploma or equivalent
+33-9094,76700,75300,-1.9,13400,High school diploma or equivalent
+33-9099,82100,84600,3.0,22600,High school diploma or equivalent
+35-1011,220300,234700,6.6,25200,High school diploma or equivalent
+35-1012,1236400,1303500,5.4,171500,High school diploma or equivalent
+35-2011,640500,644100,0.6,86400,No formal educational credential
+35-2012,454000,466600,2.8,62900,No formal educational credential
+35-2014,1417500,1588800,12.1,218600,No formal educational credential
+35-2015,138700,131500,-5.2,17400,No formal educational credential
+35-2019,19700,20800,5.2,2800,No formal educational credential
+35-2021,908500,881300,-3.0,135700,No formal educational credential
+35-3011,762600,800500,5.0,121200,No formal educational credential
+35-3023,3855900,4079100,5.8,827400,No formal educational credential
+35-3031,2284400,2330900,2.0,423100,No formal educational credential
+35-3041,296300,309600,4.5,48800,No formal educational credential
+35-9011,546600,575500,5.3,95300,No formal educational credential
+35-9021,480400,475600,-1.0,68900,No formal educational credential
+35-9031,444200,459500,3.4,107100,No formal educational credential
+35-9099,85100,89700,5.5,11800,No formal educational credential
+37-1011,265200,273600,3.2,30800,High school diploma or equivalent
+37-1012,243300,253000,4.0,23900,High school diploma or equivalent
+37-2011,2432600,2486200,2.2,321800,No formal educational credential
+37-2012,1332100,1339500,0.6,175500,No formal educational credential
+37-2019,18600,19000,2.0,2500,No formal educational credential
+37-2021,108700,114700,5.5,13700,High school diploma or equivalent
+37-3011,1188600,1244200,4.7,149500,No formal educational credential
+37-3012,25700,26700,3.9,3300,High school diploma or equivalent
+37-3013,70600,73600,4.2,7900,High school diploma or equivalent
+37-3019,14200,14800,3.7,1800,No formal educational credential
+39-1013,27200,28100,3.5,2600,High school diploma or equivalent
+39-1014,109300,115100,5.3,10600,High school diploma or equivalent
+39-1022,122500,130200,6.3,12000,High school diploma or equivalent
+39-2011,47800,49700,4.2,6500,High school diploma or equivalent
+39-2021,365300,409400,12.1,62800,High school diploma or equivalent
+39-3011,88900,91900,3.4,13300,High school diploma or equivalent
+39-3012,9600,9800,1.8,1400,High school diploma or equivalent
+39-3019,15300,15900,4.2,2300,High school diploma or equivalent
+39-3021,1500,1400,-6.2,300,No formal educational credential
+39-3031,124500,125600,0.9,27300,No formal educational credential
+39-3091,408400,423600,3.7,100400,No formal educational credential
+39-3092,6600,7000,5.9,1700,High school diploma or equivalent
+39-3093,16000,17100,6.4,4000,High school diploma or equivalent
+39-3099,7200,7500,4.0,1800,High school diploma or equivalent
+39-4011,3900,4000,0.7,700,Associate's degree
+39-4012,3000,3100,3.1,500,High school diploma or equivalent
+39-4021,31300,32100,2.6,5400,High school diploma or equivalent
+39-4031,26700,27500,3.0,3000,Associate's degree
+39-5011,75800,78300,3.3,6900,Postsecondary nondegree award
+39-5012,595000,640900,7.7,73400,Postsecondary nondegree award
+39-5091,4300,4600,6.1,600,Postsecondary nondegree award
+39-5092,201800,220400,9.2,21900,Postsecondary nondegree award
+39-5093,15400,16200,5.6,2200,No formal educational credential
+39-5094,104200,113300,8.8,14200,Postsecondary nondegree award
+39-6011,29200,28400,-3.0,3800,High school diploma or equivalent
+39-6012,50200,51500,2.6,6900,High school diploma or equivalent
+39-7010,62200,66100,6.3,11900,High school diploma or equivalent
+39-9011,1010300,990400,-2.0,150300,High school diploma or equivalent
+39-9031,388400,416900,7.3,68000,High school diploma or equivalent
+39-9032,346900,361900,4.3,67000,High school diploma or equivalent
+39-9041,94100,97400,3.5,16500,High school diploma or equivalent
+39-9099,94600,100200,5.9,14400,High school diploma or equivalent
+41-1011,1419800,1367400,-3.7,113500,High school diploma or equivalent
+41-1012,311900,313600,0.5,21700,High school diploma or equivalent
+41-2011,3106300,2905700,-6.5,521300,No formal educational credential
+41-2012,22000,21600,-1.9,3900,No formal educational credential
+41-2021,409400,421900,3.0,46100,No formal educational credential
+41-2022,273300,281600,3.0,30000,No formal educational credential
+41-2031,3998100,3984100,-0.3,520600,No formal educational credential
+41-3011,99300,92200,-7.2,7800,High school diploma or equivalent
+41-3021,572600,591400,3.3,43100,High school diploma or equivalent
+41-3031,531000,538500,1.4,35100,Bachelor's degree
+41-3041,61500,61700,0.2,5900,High school diploma or equivalent
+41-3091,1272700,1306700,2.7,115700,High school diploma or equivalent
+41-4011,292000,295500,1.2,23600,Bachelor's degree
+41-4012,1279400,1268200,-0.9,99800,High school diploma or equivalent
+41-9011,70400,70500,0.2,11400,No formal educational credential
+41-9012,4200,4100,-2.1,700,No formal educational credential
+41-9021,103500,104300,0.8,7800,High school diploma or equivalent
+41-9022,427000,434500,1.7,32600,High school diploma or equivalent
+41-9031,51600,53000,2.8,3800,Bachelor's degree
+41-9041,60900,47800,-21.4,5800,No formal educational credential
+41-9091,50900,45600,-10.4,4800,No formal educational credential
+41-9099,115300,116600,1.1,13100,High school diploma or equivalent
+43-1011,1506100,1507000,0.1,127400,High school diploma or equivalent
+43-2011,35400,26200,-26.0,3100,High school diploma or equivalent
+43-2021,3500,2500,-27.6,200,High school diploma or equivalent
+43-2099,1200,1300,1.0,100,High school diploma or equivalent
+43-3011,160200,143400,-10.4,11200,High school diploma or equivalent
+43-3021,418000,417700,-0.1,37000,High school diploma or equivalent
+43-3031,1532400,1446800,-5.6,144100,"Some college, no degree"
+43-3041,15000,14600,-3.1,1200,High school diploma or equivalent
+43-3051,159600,134300,-15.9,11400,High school diploma or equivalent
+43-3061,56900,52300,-8.1,3700,High school diploma or equivalent
+43-3071,339200,294500,-13.2,26800,High school diploma or equivalent
+43-3099,38500,38500,0.0,3400,High school diploma or equivalent
+43-4011,36900,34100,-7.6,3400,High school diploma or equivalent
+43-4021,4800,4500,-5.6,500,High school diploma or equivalent
+43-4031,187000,193300,3.4,17100,High school diploma or equivalent
+43-4041,12200,11300,-7.4,900,High school diploma or equivalent
+43-4051,2666000,2524100,-5.3,289500,High school diploma or equivalent
+43-4061,162800,165300,1.6,12700,High school diploma or equivalent
+43-4071,76200,64200,-15.8,5600,High school diploma or equivalent
+43-4081,264600,269500,1.8,35500,High school diploma or equivalent
+43-4111,153600,137600,-10.4,13200,High school diploma or equivalent
+43-4121,89500,83800,-6.4,12300,High school diploma or equivalent
+43-4131,169100,165000,-2.4,10500,High school diploma or equivalent
+43-4141,37900,35500,-6.5,2300,High school diploma or equivalent
+43-4151,78900,65100,-17.5,6300,"Some college, no degree"
+43-4161,96500,90500,-6.2,7900,Associate's degree
+43-4171,947500,931600,-1.7,105100,High school diploma or equivalent
+43-4181,120100,123100,2.5,11800,High school diploma or equivalent
+43-4199,143100,144300,0.8,15000,High school diploma or equivalent
+43-5011,100300,106400,6.2,9000,High school diploma or equivalent
+43-5021,228900,247100,8.0,23800,High school diploma or equivalent
+43-5031,105600,109500,3.7,9000,High school diploma or equivalent
+43-5032,203500,202100,-0.7,16000,High school diploma or equivalent
+43-5041,19700,17600,-10.5,1400,High school diploma or equivalent
+43-5051,70900,70700,-0.3,5300,No formal educational credential
+43-5052,316400,315500,-0.3,19600,No formal educational credential
+43-5053,101200,95900,-5.3,7300,No formal educational credential
+43-5061,392100,387100,-1.3,32600,High school diploma or equivalent
+43-5071,827700,765000,-7.6,61300,High school diploma or equivalent
+43-5111,53600,51000,-4.8,4700,High school diploma or equivalent
+43-6011,489300,489200,0.0,43300,High school diploma or equivalent
+43-6012,157600,149300,-5.2,18100,High school diploma or equivalent
+43-6013,979000,1026100,4.8,89200,High school diploma or equivalent
+43-6014,1889800,1775700,-6.0,163900,High school diploma or equivalent
+43-9021,131800,98200,-25.5,7700,High school diploma or equivalent
+43-9022,40400,26500,-34.4,1900,High school diploma or equivalent
+43-9031,4600,4000,-14.5,300,Associate's degree
+43-9041,239100,234700,-1.9,17500,High school diploma or equivalent
+43-9051,57800,53600,-7.2,4700,High school diploma or equivalent
+43-9061,2600000,2443700,-6.0,249000,High school diploma or equivalent
+43-9071,25800,21900,-14.9,2100,High school diploma or equivalent
+43-9081,8500,8500,-0.9,1100,Bachelor's degree
+43-9111,5100,5000,-1.8,500,Bachelor's degree
+43-9199,231100,214100,-7.3,19100,High school diploma or equivalent
+45-1011,57600,59800,3.8,7200,High school diploma or equivalent
+45-2011,17800,18200,2.3,2500,Bachelor's degree
+45-2021,6900,7100,3.0,1000,High school diploma or equivalent
+45-2041,45400,43800,-3.4,5800,No formal educational credential
+45-2091,66900,72600,8.6,10100,No formal educational credential
+45-2092,546800,533600,-2.4,72500,No formal educational credential
+45-2093,202100,195700,-3.2,26600,No formal educational credential
+45-2099,9300,9700,3.8,1300,No formal educational credential
+45-4011,14700,14500,-1.5,2200,High school diploma or equivalent
+45-4021,4300,3900,-9.9,500,High school diploma or equivalent
+45-4022,29300,28200,-3.8,3700,High school diploma or equivalent
+45-4023,4400,4300,-2.2,600,High school diploma or equivalent
+45-4029,2400,2200,-7.6,300,High school diploma or equivalent
+47-1011,913300,959400,5.0,67000,High school diploma or equivalent
+47-2011,10200,10100,-1.8,700,High school diploma or equivalent
+47-2021,62400,63100,1.1,4100,High school diploma or equivalent
+47-2022,9300,8800,-5.4,500,High school diploma or equivalent
+47-2031,889700,924700,3.9,62800,High school diploma or equivalent
+47-2041,17400,14500,-16.4,700,No formal educational credential
+47-2042,29800,32400,9.0,2200,No formal educational credential
+47-2043,4700,4700,1.4,300,No formal educational credential
+47-2044,45200,49600,9.8,3300,No formal educational credential
+47-2051,204800,208100,1.6,13600,No formal educational credential
+47-2053,1200,1000,-13.0,100,High school diploma or equivalent
+47-2061,1489300,1598600,7.3,120000,No formal educational credential
+47-2071,42300,41900,-0.9,3100,High school diploma or equivalent
+47-2072,2300,2200,-5.7,200,High school diploma or equivalent
+47-2073,489500,511800,4.6,39200,High school diploma or equivalent
+47-2081,102200,104700,2.5,6600,No formal educational credential
+47-2082,15800,15500,-1.6,900,No formal educational credential
+47-2111,821000,896900,9.2,72700,High school diploma or equivalent
+47-2121,59200,60300,1.9,3900,High school diploma or equivalent
+47-2131,45100,46200,2.4,3000,No formal educational credential
+47-2132,26700,28100,5.1,1800,High school diploma or equivalent
+47-2141,326900,336700,3.0,24900,No formal educational credential
+47-2142,2300,2400,4.3,200,No formal educational credential
+47-2151,33200,32200,-3.1,2100,No formal educational credential
+47-2152,510600,545200,6.8,42000,High school diploma or equivalent
+47-2161,22900,23600,2.8,1500,No formal educational credential
+47-2171,16600,15700,-5.3,1000,High school diploma or equivalent
+47-2181,166900,175600,5.3,12000,No formal educational credential
+47-2211,131100,134400,2.5,9800,High school diploma or equivalent
+47-2221,68300,70400,3.1,5900,High school diploma or equivalent
+47-2231,31100,42400,36.5,4200,High school diploma or equivalent
+47-3011,14100,12500,-11.7,1100,No formal educational credential
+47-3012,21900,21500,-1.7,2000,No formal educational credential
+47-3013,65000,65400,0.6,6100,High school diploma or equivalent
+47-3014,7600,7700,1.5,700,No formal educational credential
+47-3015,45300,46400,2.4,4400,High school diploma or equivalent
+47-3016,6100,6100,-0.1,600,No formal educational credential
+47-3019,25200,24900,-1.0,2300,No formal educational credential
+47-4011,153900,153900,0.0,14800,High school diploma or equivalent
+47-4021,24700,26100,5.7,1900,High school diploma or equivalent
+47-4031,30600,32300,5.6,2500,No formal educational credential
+47-4041,52700,53500,1.5,4300,High school diploma or equivalent
+47-4051,161800,167300,3.4,11800,High school diploma or equivalent
+47-4061,17400,17700,1.5,1200,High school diploma or equivalent
+47-4071,31900,34400,7.8,2800,High school diploma or equivalent
+47-4090,29500,30600,3.9,2400,High school diploma or equivalent
+47-5011,10700,10900,1.6,900,No formal educational credential
+47-5012,12700,12900,0.8,1100,No formal educational credential
+47-5013,43800,44300,1.1,3800,No formal educational credential
+47-5022,34700,35000,1.0,2400,High school diploma or equivalent
+47-5023,19500,20200,3.6,1400,High school diploma or equivalent
+47-5032,5200,5200,0.0,400,High school diploma or equivalent
+47-5041,14000,14400,3.2,1400,No formal educational credential
+47-5043,2200,1800,-18.9,100,High school diploma or equivalent
+47-5044,5900,5000,-15.8,400,No formal educational credential
+47-5049,3200,3100,-1.0,300,No formal educational credential
+47-5051,3500,3700,5.8,400,No formal educational credential
+47-5071,45500,47100,3.6,4100,No formal educational credential
+47-5081,7100,7200,1.7,700,High school diploma or equivalent
+47-5099,5900,6100,3.4,600,High school diploma or equivalent
+49-1011,629000,654500,4.1,48900,High school diploma or equivalent
+49-2011,72100,69900,-3.0,6100,"Some college, no degree"
+49-2021,11300,11400,1.2,1000,Associate's degree
+49-2022,143100,138400,-3.3,11300,Postsecondary nondegree award
+49-2091,19800,21600,9.4,1700,Postsecondary nondegree award
+49-2092,16100,16800,4.4,1400,High school diploma or equivalent
+49-2093,6600,6900,5.4,500,Postsecondary nondegree award
+49-2094,65500,65700,0.3,4700,Postsecondary nondegree award
+49-2095,20900,22900,9.7,1800,Postsecondary nondegree award
+49-2096,8600,7400,-14.5,400,High school diploma or equivalent
+49-2097,22400,23400,4.8,2200,Postsecondary nondegree award
+49-2098,86300,92100,6.8,8500,High school diploma or equivalent
+49-3011,140000,147600,5.4,11400,Postsecondary nondegree award
+49-3021,163200,169300,3.7,12600,High school diploma or equivalent
+49-3022,22600,23900,5.7,1300,High school diploma or equivalent
+49-3023,825800,866700,5.0,66200,Postsecondary nondegree award
+49-3031,316000,327400,3.6,24400,High school diploma or equivalent
+49-3041,41900,46400,10.7,3700,High school diploma or equivalent
+49-3042,180300,192500,6.7,15000,High school diploma or equivalent
+49-3043,20100,20600,2.6,1600,High school diploma or equivalent
+49-3051,25000,26200,4.9,2600,High school diploma or equivalent
+49-3052,14200,14500,2.1,1400,Postsecondary nondegree award
+49-3053,38300,39200,2.3,3800,High school diploma or equivalent
+49-3091,12200,11500,-5.7,1200,High school diploma or equivalent
+49-3092,17500,19200,9.7,2200,High school diploma or equivalent
+49-3093,112200,116000,3.4,12900,High school diploma or equivalent
+49-9011,28400,30300,6.4,2100,High school diploma or equivalent
+49-9012,50400,52600,4.3,3600,High school diploma or equivalent
+49-9021,440900,489100,10.9,40600,Postsecondary nondegree award
+49-9031,40500,41300,1.9,2800,High school diploma or equivalent
+49-9041,446900,526600,17.8,44400,High school diploma or equivalent
+49-9043,59700,58600,-1.9,4400,High school diploma or equivalent
+49-9044,40700,41000,0.9,3200,High school diploma or equivalent
+49-9045,1100,900,-13.7,100,High school diploma or equivalent
+49-9051,131900,145500,10.3,10900,High school diploma or equivalent
+49-9052,103400,99900,-3.4,8000,High school diploma or equivalent
+49-9061,1800,1500,-15.5,100,High school diploma or equivalent
+49-9062,71800,80900,12.6,8200,Associate's degree
+49-9063,6000,6100,1.9,600,High school diploma or equivalent
+49-9064,1400,1400,-0.3,100,High school diploma or equivalent
+49-9069,10200,10500,2.5,1000,High school diploma or equivalent
+49-9071,1621800,1690500,4.2,148700,High school diploma or equivalent
+49-9081,11800,15300,29.5,1500,Postsecondary nondegree award
+49-9091,34700,33500,-3.4,3800,High school diploma or equivalent
+49-9092,4000,4200,4.8,400,Postsecondary nondegree award
+49-9094,18700,16500,-11.7,1200,High school diploma or equivalent
+49-9095,3500,3700,5.8,300,High school diploma or equivalent
+49-9096,22500,23400,3.9,1700,High school diploma or equivalent
+49-9097,8700,8900,1.8,800,High school diploma or equivalent
+49-9098,97100,102200,5.3,13600,High school diploma or equivalent
+49-9099,205200,210600,2.6,18300,High school diploma or equivalent
+51-1011,679900,692300,1.8,61000,High school diploma or equivalent
+51-2011,34400,32500,-5.6,3100,High school diploma or equivalent
+51-2021,12900,12400,-4.0,1200,High school diploma or equivalent
+51-2028,246300,258700,5.0,25900,High school diploma or equivalent
+51-2031,33500,27800,-17.0,2100,High school diploma or equivalent
+51-2041,52300,49000,-6.2,4800,High school diploma or equivalent
+51-2051,16300,17000,4.6,1700,High school diploma or equivalent
+51-2090,1403500,1418400,1.1,138700,High school diploma or equivalent
+51-3011,262400,276900,5.5,36500,No formal educational credential
+51-3021,138400,141700,2.4,15100,No formal educational credential
+51-3022,149800,158300,5.7,17000,No formal educational credential
+51-3023,71200,72600,2.0,7700,No formal educational credential
+51-3091,21600,21700,0.4,2500,No formal educational credential
+51-3092,176800,188200,6.5,23100,High school diploma or equivalent
+51-3093,31200,31200,-0.3,3700,High school diploma or equivalent
+51-3099,67400,71100,5.5,7400,No formal educational credential
+51-4021,60900,61400,0.7,5400,High school diploma or equivalent
+51-4022,8900,7400,-17.2,600,High school diploma or equivalent
+51-4023,25300,23200,-8.3,1900,High school diploma or equivalent
+51-4031,171000,153100,-10.5,13200,High school diploma or equivalent
+51-4032,4700,4200,-9.5,400,High school diploma or equivalent
+51-4033,68500,61100,-10.8,4500,High school diploma or equivalent
+51-4034,16700,14800,-11.3,1400,High school diploma or equivalent
+51-4035,12400,10800,-13.2,1000,High school diploma or equivalent
+51-4041,288300,291200,1.0,26100,High school diploma or equivalent
+51-4051,16800,16300,-2.9,1400,High school diploma or equivalent
+51-4052,4600,4300,-5.0,400,High school diploma or equivalent
+51-4061,2600,2200,-17.3,200,High school diploma or equivalent
+51-4062,1500,1100,-22.8,100,High school diploma or equivalent
+51-4071,12700,9800,-23.0,800,High school diploma or equivalent
+51-4072,150000,144900,-3.4,13800,High school diploma or equivalent
+51-4081,127100,127900,0.6,11600,High school diploma or equivalent
+51-4111,56700,51500,-9.2,4300,Postsecondary nondegree award
+51-4121,437700,448100,2.4,40300,High school diploma or equivalent
+51-4122,32900,30000,-8.9,2500,High school diploma or equivalent
+51-4191,14400,13000,-9.5,1100,High school diploma or equivalent
+51-4192,6200,5900,-3.4,500,High school diploma or equivalent
+51-4193,33300,30100,-9.7,2500,High school diploma or equivalent
+51-4194,5800,5400,-6.8,500,High school diploma or equivalent
+51-4199,16300,15100,-7.1,1300,High school diploma or equivalent
+51-5111,24700,20900,-15.3,2100,Postsecondary nondegree award
+51-5112,144000,131400,-8.7,12100,High school diploma or equivalent
+51-5113,32300,26600,-17.5,2300,High school diploma or equivalent
+51-6011,204900,213700,4.3,28200,No formal educational credential
+51-6021,26300,22200,-15.7,2200,No formal educational credential
+51-6031,117200,99500,-15.1,9800,No formal educational credential
+51-6041,10300,9600,-6.5,1000,High school diploma or equivalent
+51-6042,4600,4200,-6.9,400,High school diploma or equivalent
+51-6051,5300,4600,-12.0,600,No formal educational credential
+51-6052,33200,30300,-8.8,3700,No formal educational credential
+51-6061,5700,5000,-12.5,600,High school diploma or equivalent
+51-6062,9400,8200,-13.6,900,High school diploma or equivalent
+51-6063,13900,12000,-13.7,1300,High school diploma or equivalent
+51-6064,23500,21000,-10.3,2400,High school diploma or equivalent
+51-6091,13500,13000,-3.3,1100,High school diploma or equivalent
+51-6092,3000,2600,-15.0,200,High school diploma or equivalent
+51-6093,22700,22200,-2.3,1700,High school diploma or equivalent
+51-6099,14100,12200,-13.4,900,High school diploma or equivalent
+51-7011,81800,79400,-2.9,6900,High school diploma or equivalent
+51-7021,15900,15300,-3.5,1500,High school diploma or equivalent
+51-7041,41200,40800,-1.0,4500,High school diploma or equivalent
+51-7042,60900,59400,-2.5,5300,High school diploma or equivalent
+51-7099,15400,15100,-2.3,1700,High school diploma or equivalent
+51-8011,5200,4900,-5.9,400,High school diploma or equivalent
+51-8012,8600,8700,1.2,700,High school diploma or equivalent
+51-8013,29800,28300,-5.1,2300,High school diploma or equivalent
+51-8021,31200,32200,3.1,3200,High school diploma or equivalent
+51-8031,131000,123500,-5.7,10000,High school diploma or equivalent
+51-8091,16700,15900,-5.2,1300,High school diploma or equivalent
+51-8092,18200,17100,-6.0,1400,High school diploma or equivalent
+51-8093,32900,32300,-1.9,2700,High school diploma or equivalent
+51-8099,14300,14600,2.3,1200,High school diploma or equivalent
+51-9011,140800,145800,3.6,13900,High school diploma or equivalent
+51-9012,61400,57900,-5.7,5200,High school diploma or equivalent
+51-9021,26600,26100,-1.7,2300,High school diploma or equivalent
+51-9022,10800,8700,-19.2,700,No formal educational credential
+51-9023,97300,91400,-6.1,7900,High school diploma or equivalent
+51-9031,5900,4800,-18.9,500,No formal educational credential
+51-9032,45900,45500,-0.9,5400,High school diploma or equivalent
+51-9041,58300,59200,1.5,5200,High school diploma or equivalent
+51-9051,14500,14900,2.6,1800,High school diploma or equivalent
+51-9061,602000,617200,2.5,66700,High school diploma or equivalent
+51-9071,32800,31800,-3.2,3700,High school diploma or equivalent
+51-9081,34400,32300,-5.9,3600,High school diploma or equivalent
+51-9082,11300,11700,3.5,1300,High school diploma or equivalent
+51-9083,18600,19000,2.2,2200,High school diploma or equivalent
+51-9111,377700,393300,4.1,41400,High school diploma or equivalent
+51-9123,8200,8300,1.3,700,No formal educational credential
+51-9124,164800,168900,2.5,15300,High school diploma or equivalent
+51-9141,31200,33800,8.2,3400,High school diploma or equivalent
+51-9151,5300,5000,-5.6,600,High school diploma or equivalent
+51-9161,170000,154100,-9.4,12500,High school diploma or equivalent
+51-9162,28600,30300,5.9,2700,Postsecondary nondegree award
+51-9191,12100,12200,1.3,1300,High school diploma or equivalent
+51-9192,16200,16800,3.4,1700,High school diploma or equivalent
+51-9193,7700,8100,5.9,800,High school diploma or equivalent
+51-9194,8900,8800,-0.7,800,High school diploma or equivalent
+51-9195,43000,45500,5.8,5100,High school diploma or equivalent
+51-9196,96100,92600,-3.6,9000,High school diploma or equivalent
+51-9197,20300,20500,0.8,1900,High school diploma or equivalent
+51-9198,167400,153600,-8.2,20900,High school diploma or equivalent
+51-9199,275700,277800,0.8,27300,High school diploma or equivalent
+53-1041,9700,10600,9.2,900,High school diploma or equivalent
+53-1047,621500,640300,3.0,54900,High school diploma or equivalent
+53-2011,104600,113300,8.3,11200,Bachelor's degree
+53-2012,50400,53000,5.2,5200,Postsecondary nondegree award
+53-2021,24000,24400,1.7,2100,Associate's degree
+53-2022,15300,16500,7.8,1500,High school diploma or equivalent
+53-2031,133700,145500,8.8,18500,High school diploma or equivalent
+53-3011,14300,14100,-1.3,1400,High school diploma or equivalent
+53-3031,442900,478100,7.9,45500,High school diploma or equivalent
+53-3032,2221200,2305000,3.8,214500,Postsecondary nondegree award
+53-3033,1068500,1136400,6.3,107200,High school diploma or equivalent
+53-3051,396800,399700,0.7,56500,High school diploma or equivalent
+53-3052,166400,173300,4.1,21100,High school diploma or equivalent
+53-3053,251500,269400,7.1,35500,No formal educational credential
+53-3054,204200,227700,11.5,20400,No formal educational credential
+53-3099,54500,56000,2.8,6900,No formal educational credential
+53-4011,27400,27600,0.5,2000,High school diploma or equivalent
+53-4013,3500,3600,0.8,300,High school diploma or equivalent
+53-4022,10700,10800,0.8,900,High school diploma or equivalent
+53-4031,38900,39200,0.9,3000,High school diploma or equivalent
+53-4041,10500,10900,3.7,900,High school diploma or equivalent
+53-4099,1100,1200,4.4,100,High school diploma or equivalent
+53-5011,33000,34100,3.2,3600,No formal educational credential
+53-5021,41300,42900,4.0,3800,Postsecondary nondegree award
+53-5022,2800,2900,4.9,300,Postsecondary nondegree award
+53-5031,8800,9000,2.7,900,Postsecondary nondegree award
+53-6011,3100,3100,-2.3,300,High school diploma or equivalent
+53-6021,139200,142000,2.0,16400,No formal educational credential
+53-6031,102400,106300,3.8,12900,No formal educational credential
+53-6032,31200,32900,5.6,4000,High school diploma or equivalent
+53-6041,8100,8400,4.0,900,High school diploma or equivalent
+53-6051,25100,25600,2.2,2300,High school diploma or equivalent
+53-6061,27200,28900,6.0,4300,High school diploma or equivalent
+53-6099,13700,14300,4.0,1600,High school diploma or equivalent
+53-7011,29000,28200,-2.6,2200,No formal educational credential
+53-7021,42900,44500,3.8,3500,High school diploma or equivalent
+53-7031,1300,1300,0.7,100,High school diploma or equivalent
+53-7041,3200,3200,0.2,300,No formal educational credential
+53-7051,765200,776300,1.5,64700,No formal educational credential
+53-7061,419500,435800,3.9,51500,No formal educational credential
+53-7062,2940300,2991900,1.8,340500,No formal educational credential
+53-7063,41800,36300,-13.1,4000,No formal educational credential
+53-7064,555500,528000,-5.0,61800,No formal educational credential
+53-7065,2804300,3055000,8.9,430700,No formal educational credential
+53-7071,3500,3600,2.1,300,High school diploma or equivalent
+53-7072,9800,10200,4.3,1000,High school diploma or equivalent
+53-7073,18400,18000,-2.0,1700,High school diploma or equivalent
+53-7081,156400,159600,2.1,15500,No formal educational credential
+53-7121,12800,13200,2.8,1300,No formal educational credential
+53-7199,27800,28600,2.7,2800,No formal educational credential

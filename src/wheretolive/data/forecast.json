@@ -1,0 +1,68 @@
+{
+  "base_year": 2025,
+  "national_growth": 0.0352,
+  "growth_period": "2023-2025",
+  "size_edges": [
+    1000,
+    10000
+  ],
+  "size_labels": [
+    "under 1,000 jobs",
+    "1,000 to 9,999 jobs",
+    "10,000 jobs or more"
+  ],
+  "ranges": {
+    "1": {
+      "under 1,000 jobs": [
+        -0.0675,
+        0.0868,
+        28608
+      ],
+      "1,000 to 9,999 jobs": [
+        -0.0479,
+        0.0775,
+        25770
+      ],
+      "10,000 jobs or more": [
+        -0.0433,
+        0.0688,
+        4859
+      ]
+    },
+    "2": {
+      "under 1,000 jobs": [
+        -0.0925,
+        0.1063,
+        21020
+      ],
+      "1,000 to 9,999 jobs": [
+        -0.0698,
+        0.0989,
+        19086
+      ],
+      "10,000 jobs or more": [
+        -0.0666,
+        0.09,
+        3608
+      ]
+    },
+    "3": {
+      "under 1,000 jobs": [
+        -0.1117,
+        0.1146,
+        13774
+      ],
+      "1,000 to 9,999 jobs": [
+        -0.0883,
+        0.1041,
+        12564
+      ],
+      "10,000 jobs or more": [
+        -0.0813,
+        0.0906,
+        2367
+      ]
+    }
+  },
+  "note": "ranges are 10th and 90th percentile outcomes around the national pace, by metro jobs in the occupation; written by analysis/forecast/backtest.py"
+}

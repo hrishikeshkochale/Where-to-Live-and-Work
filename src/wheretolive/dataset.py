@@ -56,6 +56,30 @@ def wages() -> pd.DataFrame:
 
 
 @lru_cache(maxsize=1)
+def pay_history() -> pd.DataFrame:
+    """Metro median pay and jobs, May 2021 to May 2025, for all occupations combined and 41 occupations."""
+    with resources.as_file(_path("pay_history.parquet")) as p:
+        return pd.read_parquet(p)
+
+
+@lru_cache(maxsize=1)
+def national_history() -> pd.DataFrame:
+    """U.S. median pay and jobs by occupation, May 2021 to May 2025."""
+    return pd.read_csv(_path("national_history.csv"), dtype={"soc": str})
+
+
+@lru_cache(maxsize=1)
+def projections() -> pd.DataFrame:
+    """BLS Employment Projections 2025 to 2035 by occupation."""
+    return pd.read_csv(_path("projections.csv"), dtype={"soc": str}).set_index("soc", drop=False)
+
+
+@lru_cache(maxsize=1)
+def forecast_params() -> dict:
+    return json.loads(_path("forecast.json").read_text())
+
+
+@lru_cache(maxsize=1)
 def manifest() -> dict:
     return json.loads(_path("manifest.json").read_text())
 
