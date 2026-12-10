@@ -7,6 +7,7 @@ Examples:
   wheretolive remote --salary 120000 --from "San Francisco"
   wheretolive home --occupation "registered nurses" --down 10
   wheretolive occupations nurse
+  wheretolive ask "Where would a nurse's pay go furthest in Texas?"   (needs ANTHROPIC_API_KEY)
 """
 
 from __future__ import annotations
@@ -16,7 +17,7 @@ import sys
 
 import pandas as pd
 
-from . import compare, forecast
+from . import assistant, compare, forecast
 from . import dataset as data
 
 SORT_CHOICES = ["real_take_home", "score", "p50", "jobs", "lq", "rent_to_income", "price_to_income", "price_index",
@@ -176,6 +177,20 @@ def cmd_occupations(a: argparse.Namespace) -> None:
     print(out.to_string(index=False))
 
 
+def cmd_ask(a: argparse.Namespace) -> None:
+    import os
+
+    key = os.environ.get("ANTHROPIC_API_KEY")
+    if not key:
+        sys.exit("Set ANTHROPIC_API_KEY to your Anthropic API key to use ask.")
+    ans = assistant.ask(" ".join(a.question), key, model=a.model)
+    if a.show_tools:
+        for name, args in ans.tool_calls:
+            print(f"[{name}] {args}")
+        print()
+    print(ans.text)
+
+
 def cmd_metros(a: argparse.Namespace) -> None:
     m = data.metros()
     q = (a.query or "").lower()
@@ -245,6 +260,12 @@ def build_parser() -> argparse.ArgumentParser:
     m.add_argument("query", nargs="?")
     m.add_argument("--top", type=int, default=25)
     m.set_defaults(func=cmd_metros)
+
+    ak = sub.add_parser("ask", help="ask in plain English; Claude answers with this model's numbers")
+    ak.add_argument("question", nargs="+")
+    ak.add_argument("--model", default=assistant.DEFAULT_MODEL, choices=list(assistant.MODELS))
+    ak.add_argument("--show-tools", action="store_true", help="print the calculations Claude ran")
+    ak.set_defaults(func=cmd_ask)
     return p
 
 
