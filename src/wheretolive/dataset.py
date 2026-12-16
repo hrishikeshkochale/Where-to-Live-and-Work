@@ -91,7 +91,24 @@ def wages_for(soc: str) -> pd.DataFrame:
 
 
 def _normalize(s: str) -> str:
-    return re.sub(r"[^a-z0-9 ]+", " ", s.lower()).strip()
+    return re.sub(r"\s+", " ", re.sub(r"[^a-z0-9 ]+", " ", s.lower())).strip()
+
+
+# Everyday names for metros, mapped to a principal city the lookup already knows
+METRO_NICKNAMES = {
+    "nyc": "New York", "new york city": "New York", "manhattan": "New York", "brooklyn": "New York",
+    "la": "Los Angeles", "l a": "Los Angeles", "sf": "San Francisco", "bay area": "San Francisco",
+    "silicon valley": "San Jose", "dc": "Washington", "d c": "Washington", "washington dc": "Washington",
+    "washington d c": "Washington", "dmv": "Washington", "twin cities": "Minneapolis", "philly": "Philadelphia",
+    "saint louis": "St. Louis", "saint paul": "Minneapolis", "st paul": "Minneapolis", "vegas": "Las Vegas",
+    "nola": "New Orleans", "dfw": "Dallas", "atl": "Atlanta", "chi": "Chicago", "slc": "Salt Lake City",
+    "okc": "Oklahoma City", "kc": "Kansas City", "socal": "Los Angeles", "research triangle": "Raleigh",
+}
+STATE_CODES = {
+    "AL", "AK", "AZ", "AR", "CA", "CO", "CT", "DE", "DC", "FL", "GA", "HI", "ID", "IL", "IN", "IA", "KS", "KY",
+    "LA", "ME", "MD", "MA", "MI", "MN", "MS", "MO", "MT", "NE", "NV", "NH", "NJ", "NM", "NY", "NC", "ND", "OH",
+    "OK", "OR", "PA", "RI", "SC", "SD", "TN", "TX", "UT", "VT", "VA", "WA", "WV", "WI", "WY",
+}
 
 
 def find_metro(query: str) -> str:
@@ -100,6 +117,11 @@ def find_metro(query: str) -> str:
     q = query.strip()
     if q in m.index:
         return q
+    if _normalize(q) in METRO_NICKNAMES:
+        q = METRO_NICKNAMES[_normalize(q)]
+    words = q.replace(",", " ").split()
+    if "," not in q and len(words) > 1 and words[-1].upper().replace(".", "") in STATE_CODES:
+        q = f"{' '.join(words[:-1])}, {words[-1].replace('.', '')}"  # "Portland OR" -> "Portland, OR"
     nq = _normalize(q)
     names = {cbsa: _normalize(name) for cbsa, name in m["name"].items()}
     exact = [c for c, n in names.items() if n == nq]
@@ -116,9 +138,16 @@ def find_metro(query: str) -> str:
             hits.append(cbsa)
     if hits:
         return max(hits, key=lambda c: m.at[c, "total_jobs"])
-    contains = [c for c, n in names.items() if nq in n]
+    if len(nq) < 4:  # too short to match inside names safely ("la" is in "dallas")
+        raise KeyError(f"no metro matches {query!r}")
+    contains = [c for c, n in names.items() if re.search(rf"\b{re.escape(nq)}\b", n)]
     if contains:
         return max(contains, key=lambda c: m.at[c, "total_jobs"])
+    if nq.endswith(" city"):  # "Austin City"
+        try:
+            return find_metro(q[: -len(" city")])
+        except KeyError:
+            pass
     close = difflib.get_close_matches(nq, list(names.values()), n=1, cutoff=0.6)
     if close:
         return next(c for c, n in names.items() if n == close[0])

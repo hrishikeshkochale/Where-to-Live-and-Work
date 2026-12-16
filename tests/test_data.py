@@ -58,6 +58,11 @@ def test_known_values_survive_the_pipeline():
 @pytest.mark.parametrize("query,cbsa", [
     ("austin", "12420"), ("Austin, TX", "12420"), ("12420", "12420"),
     ("Portland, ME", "38860"), ("portland", "38900"), ("new york", "35620"),
+    # everyday names people type to the assistant and the CLI
+    ("New York City", "35620"), ("NYC", "35620"), ("LA", "31080"), ("Bay Area", "41860"), ("SF", "41860"),
+    ("Washington DC", "47900"), ("DC", "47900"), ("Twin Cities", "33460"), ("Philly", "37980"),
+    ("Saint Louis", "41180"), ("St Louis", "41180"), ("Portland OR", "38900"), ("Portland ME", "38860"),
+    ("Austin TX", "12420"), ("Columbia SC", "17900"), ("Jersey City", "35620"),
 ])
 def test_find_metro(query, cbsa):
     assert data.find_metro(query) == cbsa
