@@ -108,7 +108,7 @@ Only roughly, and not from local trends. [analysis/forecast](analysis/forecast) 
 
 **Against PolicyEngine US.** `validation/policyengine_check.py` runs 4,180 cases through [PolicyEngine US](https://github.com/PolicyEngine/policyengine-us), an open source model of federal and state tax law: every state and DC, single and married with one earner, wages from $30,000 to $400,000. State income tax differs by $22 on average (94% of cases within $25), federal by $39, payroll tax by $0, and the four local taxes PolicyEngine models (New York City, Philadelphia, Baltimore City and Marion County) by $3. The first run found real gaps, including five states that changed their tax law in spring 2026 and New York City's school tax credits, all fixed. What remains is explained in [validation/README.md](validation/README.md).
 
-**Test suite** (130 tests, runs offline in about ten seconds):
+**Test suite** (131 tests, runs offline in about ten seconds):
 
 * Federal tax, FICA, state tax and the 2026 law changes against hand calculations, including the phase-outs and recapture rules above.
 * New York State and New York City tax at $100,000 matching PolicyEngine to the cent ($4,859.75 state, $3,174.69 city).

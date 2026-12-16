@@ -86,12 +86,65 @@ div[data-baseweb="tab-highlight"] {{ height: 4px; background: {GREEN}; }}
 .wl-route tr.wl-sum td {{ border-top: 3px solid {GREEN}; font-weight: 800; color: {GREEN_DARK}; }}
 .wl-route tr.wl-sum td:first-child {{ color: {GREEN_DARK}; }}
 
-/* warning signs for caveats */
-.wl-warn {{ border-left: 6px solid {YELLOW}; background: #FBF3D9; padding: 0.7rem 1rem; border-radius: 4px;
-  color: {INK}; margin: 0.6rem 0 1rem; }}
+/* notices read like a yellow warning sign */
+.wl-warn {{ display: flex; gap: 0.9rem; align-items: center; background: #FBF3D9; border: 1px solid #E9D48E;
+  padding: 0.75rem 1rem; border-radius: 8px; color: {INK}; margin: 0.8rem 0 1rem; max-width: 760px; }}
+.wl-warn i {{ flex: none; width: 1.3rem; height: 1.3rem; background: {YELLOW}; border: 2px solid {INK};
+  border-radius: 3px; transform: rotate(45deg); margin: 0 0.25rem; }}
 
 [data-testid="stMetricValue"] {{ font-weight: 750; }}
-[data-testid="stSidebar"] h2 {{ font-weight: 800; }}
+[data-testid="stMetricLabel"] p {{ color: {INK_2}; }}
+
+/* sidebar: the trip settings */
+[data-testid="stSidebar"] h2 {{ font-weight: 800; letter-spacing: -0.01em; }}
+[data-testid="stSidebar"] [data-testid="stWidgetLabel"] p {{ font-weight: 700; color: {INK}; }}
+
+/* inputs sit on the map paper as white panels */
+div[data-baseweb="select"] > div, div[data-baseweb="input"], div[data-baseweb="base-input"],
+[data-testid="stNumberInputContainer"] {{ background: #fff; }}
+div[data-baseweb="select"] > div:focus-within, div[data-baseweb="input"]:focus-within {{ border-color: {GREEN}; }}
+[data-testid="stExpander"] details {{ background: #fff; border-color: {RULE}; }}
+[data-testid="stExpander"] summary p {{ font-weight: 700; }}
+
+/* buttons echo the sign: green with a white inset line */
+.stButton button, .stDownloadButton button {{ background: {GREEN}; border: 0; border-radius: 9px;
+  box-shadow: inset 0 0 0 3px {GREEN}, inset 0 0 0 5px #fff; padding: 0.55rem 1.25rem; }}
+.stButton button p, .stDownloadButton button p {{ color: #fff; font-weight: 750; }}
+.stButton button:hover, .stDownloadButton button:hover {{ background: {GREEN_DARK};
+  box-shadow: inset 0 0 0 3px {GREEN_DARK}, inset 0 0 0 5px #fff; }}
+.stButton button:focus-visible, .stDownloadButton button:focus-visible {{ outline: 3px solid {YELLOW};
+  outline-offset: 2px; }}
+
+/* Ask Claude */
+[data-testid="stChatMessage"] {{ background: #fff; border: 1px solid {RULE}; border-radius: 12px;
+  padding: 0.9rem 1.1rem; margin-bottom: 0.7rem; }}
+[data-testid="stChatInput"] > div {{ background: #fff; border: 2px solid {RULE}; border-radius: 12px; }}
+[data-testid="stChatInput"] > div:focus-within {{ border-color: {GREEN}; }}
+
+/* readable line length for prose */
+[data-testid="stMarkdownContainer"] p {{ max-width: 78ch; }}
+
+/* ranking tables: one row per metro, the ranked column in sign green */
+.wl-table-wrap {{ overflow-x: auto; margin: 0.4rem 0 1.2rem; }}
+.wl-table {{ border-collapse: collapse; width: 100%; font-size: 0.95rem; }}
+.wl-table th {{ text-align: right; font-weight: 700; color: {INK_2}; font-size: 0.86rem; line-height: 1.2;
+  padding: 0 0.65rem 0.55rem; border-bottom: 2px solid {INK}; vertical-align: bottom; }}
+.wl-table td {{ text-align: right; padding: 0.35rem 0.65rem; border-bottom: 1px solid {RULE}; white-space: nowrap;
+  vertical-align: middle; }}
+.wl-table th.wl-hl {{ color: {GREEN_DARK}; border-bottom-color: {GREEN}; }}
+.wl-table td.wl-hl {{ font-weight: 800; color: {GREEN_DARK}; }}
+.wl-table td.wl-n {{ color: {INK_2}; font-size: 0.85rem; padding-left: 0; }}
+.wl-table th.wl-left, .wl-table td.wl-place {{ text-align: left; }}
+.wl-table td.wl-place {{ font-weight: 650; }}
+.wl-table .wl-place span.wl-end {{ display: flex; align-items: center; gap: 0.55rem; line-height: 1.2; }}
+.wl-table .wl-shield {{ font-size: 9.5px; }}
+.wl-table tbody tr:hover {{ background: #fff; }}
+
+/* footer */
+.wl-foot {{ margin-top: 3rem; padding: 1.2rem 0 0.4rem; border-top: 2px solid {INK}; color: {INK_2};
+  font-size: 0.92rem; line-height: 1.55; display: flex; gap: 1rem; align-items: flex-start; }}
+.wl-foot .wl-shield {{ font-size: 12px; }}
+.wl-foot a {{ color: {IBLUE}; font-weight: 700; }}
 @media (max-width: 640px) {{
   .block-container {{ padding-top: 4.2rem; }}  /* clear the fixed header that holds the sidebar button */
   .wl-sign-face {{ padding: 0.9rem 1rem 1rem; column-gap: 0.8rem; }}
@@ -145,3 +198,35 @@ def route_table(start: tuple[str, str], end: tuple[str, str], rows: list[tuple[s
     if total:
         body += f'<tr class="wl-sum"><td>{escape(total[0])}</td><td>{cell(total[1])}</td><td>{cell(total[2])}</td></tr>'
     return f'<table class="wl-route">{head}{body}</table>'
+
+
+def notice(text: str) -> str:
+    """A caveat or empty result, styled like a yellow warning sign."""
+    return f'<div class="wl-warn" role="note"><i aria-hidden="true"></i><div>{escape(text)}</div></div>'
+
+
+def ranking_table(table, names: list[str], states: list[str], highlight: str | None = None, start: int = 1) -> str:
+    """A ranking as an HTML table: rank, state shield and metro, then the formatted columns of table.
+
+    table holds display strings; its "Metro" column is replaced by the shield and the short metro name, with the
+    full name kept as a tooltip. The column named highlight is the one the list is ranked by.
+    """
+    cols = [c for c in table.columns if c != "Metro"]
+    hl = ' class="wl-hl"'
+    head = '<th></th><th class="wl-left">Metro</th>' + "".join(
+        f"<th{hl if c == highlight else ''}>{escape(c)}</th>" for c in cols)
+    rows = []
+    for i, (name, state, (_, r)) in enumerate(zip(names, states, table.iterrows(), strict=True)):
+        place = (f'<span class="wl-end">{shield(state)}<span title="{escape(name)}">'
+                 f'{escape(name.split(",")[0])}</span></span>')
+        cells = "".join(f"<td{hl if c == highlight else ''}>{escape(str(r[c]))}</td>" for c in cols)
+        rows.append(f'<tr><td class="wl-n">{start + i}</td><td class="wl-place">{place}</td>{cells}</tr>')
+    return (f'<div class="wl-table-wrap"><table class="wl-table"><thead><tr>{head}</tr></thead>'
+            f'<tbody>{"".join(rows)}</tbody></table></div>')
+
+
+def footer(repo_url: str, author: str) -> str:
+    return (f'<div class="wl-foot">{shield("WL")}<div>Built by {escape(author)}. Pay from the Bureau of Labor '
+            "Statistics, prices from the Bureau of Economic Analysis, rents and home values from Zillow, moves from "
+            "the IRS, property tax from the Census Bureau and mortgage rates from Freddie Mac. "
+            f'<a href="{escape(repo_url)}">Code, method and tests on GitHub</a>.</div></div>')

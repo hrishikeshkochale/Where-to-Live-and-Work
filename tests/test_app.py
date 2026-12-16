@@ -77,3 +77,19 @@ def test_own_key_skips_the_host_limits(calls):
     box.input("sk-visitor").run()
     at.chat_input[0].set_value("two").run()
     assert [(c["question"], c["key"]) for c in calls] == [("one", "sk-host"), ("two", "sk-visitor")]
+
+
+def test_failed_answers_explain_what_to_do(monkeypatch):
+    class Unauthorized(Exception):
+        status_code = 401
+
+    def failing_ask(question, api_key, history=None, model=None, client=None):
+        raise Unauthorized("401 invalid x-api-key (request_id: req_123)")
+
+    monkeypatch.setattr(assistant, "ask", failing_ask)
+    st.cache_resource.clear()
+    at = start({"ANTHROPIC_API_KEY": "sk-host"})
+    at.chat_input[0].set_value("hello").run()
+    reply = texts(at)[-1]
+    assert "was not accepted" in reply and "Add your own key above" in reply
+    assert "req_123" not in reply
