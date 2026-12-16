@@ -15,7 +15,7 @@ from typing import Any
 
 import pandas as pd
 
-from . import compare, forecast
+from . import compare, forecast, jobs
 from . import dataset as data
 
 DEFAULT_MODEL = "claude-sonnet-5-5"
@@ -40,6 +40,7 @@ included: when a tool reports none for a metro, say the metro has no local incom
 - Be brief: lead with the answer, then two to four supporting numbers. Plain sentences, no tables unless asked.
 - Say what the model leaves out when it matters (for example a second earner, itemized deductions, or that BLS \
 medians describe all experience levels).
+- For job seekers, job_market gives where the jobs are and the pay to target; say that openings are estimates.
 - You give information, not financial advice."""
 
 STATUS = {"type": "string", "enum": ["single", "mfj"],
@@ -93,6 +94,26 @@ TOOLS: list[dict[str, Any]] = [
             "occupation": {"type": "string"},
             "status": STATUS,
         }, "required": ["metro"]},
+    },
+    {
+        "name": "job_market",
+        "description": "For a job seeker: where an occupation's jobs are (count, concentration as a location "
+                       "quotient, jobs per 1,000 workers, estimated openings a year) and the pay to target at a "
+                       "level in each metro. With where they live and their salary, also the salary that keeps "
+                       "their current life (their floor).",
+        "input_schema": {"type": "object", "properties": {
+            "occupation": {"type": "string"},
+            "level": {"type": "string", "enum": list(jobs.LEVELS),
+                      "description": "entry (10th to 25th percentile of local pay), early (25th to 50th), "
+                                     "experienced (50th to 75th, default), senior (75th to 90th), or match to "
+                                     "carry their current pay rank (needs from_metro and salary)"},
+            "by": {"type": "string", "enum": list(jobs.SORTS), "description": "how to rank metros (default jobs)"},
+            "from_metro": {"type": "string"}, "salary": {"type": "number"},
+            "min_jobs": {"type": "integer", "description": "minimum jobs in the occupation (default 250)"},
+            "states": {"type": "array", "items": {"type": "string"}},
+            "top": {"type": "integer", "description": "rows to return, at most 25 (default 10)"},
+            "status": STATUS,
+        }, "required": ["occupation"]},
     },
     {
         "name": "find_occupations",
@@ -229,6 +250,24 @@ def metro_profile(metro: str, salary: float = 100_000, occupation: str | None = 
     return out
 
 
+def job_market(occupation: str, level: str = "experienced", by: str = "jobs", from_metro: str | None = None,
+               salary: float | None = None, min_jobs: int = 250, states: list[str] | None = None, top: int = 10,
+               status: str = "single") -> dict:
+    soc, title = _occupation(occupation)
+    origin = data.find_metro(from_metro) if from_metro else None
+    df = jobs.market(soc, level, int(min_jobs), states, origin, float(salary) if salary else None, status)
+    cols = {"name": "metro", "jobs": "jobs", "lq": "location_quotient", "jobs_per_1000": "jobs_per_1000_workers",
+            "openings": "estimated_openings_a_year", "target_low": "target_low", "target_high": "target_high",
+            "p50": "local_median", "real_target": "target_take_home_in_us_prices"}
+    if "needed" in df:
+        cols.update({"needed": "floor_keeps_current_life", "target_vs_needed": "target_vs_floor"})
+    lo, hi = df.attrs["band"]
+    return {"occupation": title, "level": jobs.LEVELS[level][0], "target_percentiles": [round(lo), round(hi)],
+            "ranked_by": jobs.SORTS[by] if by in jobs.SORTS else by, "metros_matching": len(df),
+            "note": "openings are estimated from BLS national projections in proportion to each metro's jobs",
+            "rows": _rows(df.sort_values(by, ascending=False, na_position="last"), cols, top)}
+
+
 def find_occupations(query: str) -> dict:
     df = data.search_occupations(query, limit=10)
     growth = data.projections()["growth_pct"]
@@ -238,7 +277,7 @@ def find_occupations(query: str) -> dict:
 
 
 HANDLERS = {"compare_metros": compare_metros, "rank_metros": rank_metros, "remote_salary": remote_salary,
-            "metro_profile": metro_profile, "find_occupations": find_occupations}
+            "metro_profile": metro_profile, "job_market": job_market, "find_occupations": find_occupations}
 
 
 def run_tool(name: str, args: dict) -> str:

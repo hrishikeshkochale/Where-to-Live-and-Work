@@ -14,7 +14,7 @@ import streamlit as st
 # Hosted copies (for example Streamlit Community Cloud) run this file without installing the package.
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from wheretolive import assistant, compare, costs, design, forecast  # noqa: E402
+from wheretolive import assistant, compare, costs, design, forecast, jobs  # noqa: E402
 from wheretolive import dataset as data  # noqa: E402
 from wheretolive.taxes import params as tax_params  # noqa: E402
 
@@ -50,10 +50,11 @@ def short(name: str) -> str:
     return name.split(",")[0]
 
 
-def city(name: str) -> str:
-    """The first principal city of a metro, for tight spaces: 'Chicago' for Chicago-Naperville-Elgin, IL-IN."""
-    first = short(name).split("/")[0]
-    return "Winston-Salem" if first.startswith("Winston-Salem") else first.split("-")[0]
+city = design.city_name
+
+
+def thousands(x) -> str:
+    return "n/a" if x is None or pd.isna(x) else f"${x / 1000:,.0f}k"
 
 
 STATIC = Path(__file__).parent / "static"
@@ -81,10 +82,11 @@ def notice(text: str) -> None:
     st.html(design.notice(text))
 
 
-def show_table(show: pd.DataFrame, table: pd.DataFrame, highlight: str | None) -> None:
+def show_table(show: pd.DataFrame, table: pd.DataFrame, highlight: str | None,
+               html_columns: tuple[str, ...] = ()) -> None:
     """A ranking with a state shield on every row; highlight names the column the ranking follows."""
     states = data.metros().loc[show["cbsa"], "state"].tolist()
-    st.html(design.ranking_table(table, show["name"].tolist(), states, highlight))
+    st.html(design.ranking_table(table, show["name"].tolist(), states, highlight, html_columns=html_columns))
 
 
 def show_sign(row: pd.Series, amount: str, note: str) -> None:
@@ -116,6 +118,12 @@ def remote(salary: float, origin: str, status: str, origin_state: str, local: bo
 
 
 @st.cache_data
+def job_market(soc: str, level: str, min_jobs: int, origin: str | None, salary: float | None, status: str,
+               origin_state: str | None, local: bool, method: str, sort: str) -> pd.DataFrame:
+    return jobs.market(soc, level, min_jobs, None, origin, salary, status, origin_state, local, method, sort)
+
+
+@st.cache_data
 def homes(soc: str, down_share: float, rate: float, min_jobs: int) -> pd.DataFrame:
     return compare.home_table(soc, down_share=down_share, rate=rate, min_jobs=min_jobs)
 
@@ -142,19 +150,19 @@ def metro_picker(label: str, default: str, key: str) -> tuple[str, str]:
 
 
 def us_map(df: pd.DataFrame, color: str, title: str, diverging: bool = False, size_col: str = "jobs",
-           size_label: str = "Jobs") -> go.Figure:
+           size_label: str = "Jobs", ratio: bool = False) -> go.Figure:
     size = df[size_col].astype(float).clip(lower=50) ** 0.5
     size = 6 + 30 * (size - size.min()) / max(size.max() - size.min(), 1)
     vals = df[color].astype(float)
     marker = dict(size=size, color=vals, line=dict(color="#ffffff", width=1), opacity=0.92,
                   colorbar=dict(title=dict(text=title, font=dict(color=INK_2)),
-                                tickformat="+.0%" if diverging else "$,.0f"))
+                                tickformat="+.0%" if diverging else ".1f" if ratio else "$,.0f"))
     if diverging:
         lim = float(vals.abs().quantile(0.95)) or 0.1
         marker.update(colorscale=design.DIVERGING, cmin=-lim, cmax=lim, cmid=0)
     else:
         marker.update(colorscale=[[i / (len(design.GREENS) - 1), c] for i, c in enumerate(design.GREENS)])
-    shown = vals.map((lambda v: f"{v:+.0%}") if diverging else money)
+    shown = vals.map((lambda v: f"{v:+.0%}") if diverging else (lambda v: f"{v:.2f}") if ratio else money)
     hover = (df["name"] + "<br>" + title + ": " + shown + f"<br>{size_label}: "
              + df[size_col].map(lambda v: f"{int(v):,}"))
     fig = go.Figure(go.Scattergeo(lat=df["lat"], lon=df["lon"], mode="markers", marker=marker,
@@ -185,6 +193,34 @@ def pay_range_chart(row: pd.Series, needed: float, median_label: str) -> go.Figu
     fig.update_yaxes(visible=False, range=[-1, 1])
     fig.update_layout(height=170, margin=dict(l=10, r=10, t=10, b=10), plot_bgcolor="rgba(0,0,0,0)",
                       paper_bgcolor="rgba(0,0,0,0)", legend=dict(orientation="h", y=1.25, x=0))
+    return fig
+
+
+def offer_chart(row: pd.Series, low: float, high: float, floor: float | None) -> go.Figure:
+    """Local pay from the 10th to 90th percentile, the range to ask for, and the salary that keeps your life."""
+    p10, p25, p50, p75, p90 = (float(row[c]) for c in ["p10", "p25", "p50", "p75", "p90"])
+    fig = go.Figure()
+    fig.add_trace(go.Scatter(x=[p10, p90], y=[0, 0], mode="lines", line=dict(color=design.GREENS[2], width=4),
+                             hoverinfo="skip", showlegend=False))
+    fig.add_trace(go.Scatter(x=[low, high], y=[0, 0], mode="lines", line=dict(color=design.IBLUE, width=18),
+                             name="Range to ask for",
+                             hovertemplate="Range to ask for: %{x:$,.0f}<extra></extra>"))
+    fig.add_trace(go.Scatter(x=[p50], y=[0], mode="markers", marker=dict(symbol="line-ns", size=26,
+                             line=dict(width=3, color=INK)), name="Local median",
+                             hovertemplate="Local median: %{x:$,.0f}<extra></extra>"))
+    if floor is not None:
+        fig.add_trace(go.Scatter(x=[floor], y=[0], mode="markers", marker=dict(symbol="diamond", size=16,
+                                 color=design.RED, line=dict(color="#ffffff", width=2)),
+                                 name="Keeps your current life",
+                                 hovertemplate="Keeps your current life: %{x:$,.0f}<extra></extra>"))
+    for x, label in [(p10, "10th"), (p25, "25th"), (p75, "75th"), (p90, "90th")]:
+        fig.add_annotation(x=x, y=0, yshift=-26, text=label, showarrow=False, font=dict(color=INK_2, size=11))
+    xs = [p10, p90, low, high] + ([floor] if floor is not None else [])
+    fig.update_xaxes(range=[min(xs) * 0.92, max(xs) * 1.06], tickformat="$,.0f", showgrid=True, gridcolor=GRID,
+                     zeroline=False)
+    fig.update_yaxes(visible=False, range=[-1, 1])
+    fig.update_layout(height=180, margin=dict(l=10, r=10, t=10, b=10), plot_bgcolor="rgba(0,0,0,0)",
+                      paper_bgcolor="rgba(0,0,0,0)", legend=dict(orientation="h", y=1.28, x=0))
     return fig
 
 
@@ -274,9 +310,8 @@ st.sidebar.caption(f"Pay: BLS OEWS {man['oews']['release']}. Prices: BEA RPP {ma
 
 st.html(design.masthead(title, len(data.metros())))
 
-tab_compare, tab_rank, tab_stretch, tab_remote, tab_home, tab_ask, tab_method = st.tabs(
-    ["Compare two metros", "Rank metros", "Where my salary goes furthest", "Remote: keep my salary",
-     "Buy a home", "Ask Claude", "Method and sources"])
+tab_compare, tab_jobs, tab_rank, tab_stretch, tab_remote, tab_home, tab_ask, tab_method = st.tabs(
+    ["Compare", "Job hunt", "Rank", "Where pay goes furthest", "Remote work", "Buy a home", "Ask Claude", "Method"])
 
 # Compare ---------------------------------------------------------------------------------------
 with tab_compare:
@@ -380,6 +415,105 @@ with tab_compare:
     if pd.notna(mig_a) and pd.notna(mig_b):
         st.caption(f"Net domestic migration, tax years 2022 to 2024 (IRS): {b.name.split(',')[0]} "
                    f"{signed_pct(mig_b)} of residents a year, {a.name.split(',')[0]} {signed_pct(mig_a)}.")
+
+# Job hunt --------------------------------------------------------------------------------------
+with tab_jobs:
+    st.write(f"Where the jobs for {title.lower()} are, and the pay to aim for at your level in each metro.")
+    j1, j2, j3 = st.columns([1, 1, 1])
+    level = j1.selectbox("Your level", list(jobs.LEVELS), index=2, format_func=lambda k: jobs.LEVELS[k][0],
+                         help="BLS does not publish pay by experience, so levels use parts of the local pay range: "
+                              "entry level 10th to 25th percentile, early career 25th to 50th, experienced 50th to "
+                              "75th, senior 75th to 90th. Matching your current pay uses your own percentile.")
+    job_sort = j2.selectbox("Find metros with", list(jobs.SORTS), format_func=jobs.SORTS.get)
+    min_jobs4 = j3.slider("Minimum jobs in the metro", 0, 5000, 250, step=50, key="mj4")
+    use_floor = st.toggle("Compare offers with what I need to keep my current life", value=True,
+                          disabled=level == "match", key="job_floor")
+    j_home, j_state, j_salary = None, None, None
+    if use_floor or level == "match":
+        f1, f2 = st.columns(2)
+        with f1:
+            j_home, j_state = metro_picker("I live in", "Chicago-Naperville-Elgin, IL-IN", "jobs_home")
+        wj = data.wages_for(soc)
+        base = int(round(float(wj.at[j_home, "p50"]), -3)) if j_home in wj.index else 80000
+        j_salary = f2.number_input("My salary today", 10000, 2_000_000, base, 1000, key=f"jobs_salary_{soc}_{j_home}")
+    try:
+        jm = job_market(soc, level, min_jobs4, j_home, float(j_salary) if j_salary else None, status, j_state, local,
+                        method, job_sort)
+    except ValueError as e:
+        jm = None
+        notice(str(e).capitalize() + ".")
+    if jm is not None and jm.empty:
+        notice("No metros match. Lower the minimum jobs.")
+    elif jm is not None:
+        lo_p, hi_p = jm.attrs["band"]
+        level_name = jobs.LEVELS[level][0].lower()
+        top = jm.iloc[0]
+        lead = {"jobs": f"{int(top['jobs']):,} jobs", "lq": f"{top['lq']:.1f} times",
+                "jobs_per_1000": f"{top['jobs_per_1000']:.0f} per 1,000",
+                "openings": f"{top['openings']:,.0f} a year" if pd.notna(top["openings"]) else "n/a",
+                "real_target": money(top["real_target"])}[job_sort]
+        what = {"jobs": f"{title.lower()} work here, the most of any metro",
+                "lq": f"the U.S. share of jobs that are {title.lower()}, the highest concentration",
+                "jobs_per_1000": f"jobs in the metro are {title.lower()}, the densest market",
+                "openings": f"openings for {title.lower()}, estimated from BLS national projections",
+                "real_target": "of take home pay at your target, in U.S. average prices"}[job_sort]
+        note = f"{what}. Aim for {money(top['target_low'])} to {money(top['target_high'])}"
+        note += (f" ({compare.ordinal(lo_p)} to {compare.ordinal(hi_p)} percentile)." if level != "match"
+                 else " around your current pay rank.")
+        if "needed" in jm:
+            note += f" Keeping your current life there takes {money(top['needed'])}."
+        show_sign(top, lead, note)
+        st.plotly_chart(us_map(jm, "lq", "Concentration", ratio=True), width="stretch")
+        st.caption("Bubble size is the number of jobs; color is the location quotient, the occupation's share of "
+                   "local jobs divided by its share nationally (1.0 is the U.S. average).")
+        show = jm.head(30)
+        cols = {
+            "Metro": show["name"],
+            "Jobs": show["jobs"].map(lambda v: f"{int(v):,}"),
+            "Per 1,000 jobs": show["jobs_per_1000"].map(lambda v: f"{v:.1f}"),
+            "Concentration": show["lq"].map(lambda v: "n/a" if pd.isna(v) else f"{v:.2f}"),
+            "Openings a year": show["openings"].map(lambda v: "n/a" if pd.isna(v) else f"{v:,.0f}"),
+            "Pay to target": [f"{thousands(a)} to {thousands(b)}" for a, b in zip(show["target_low"],
+                                                                                  show["target_high"], strict=True)],
+            "In U.S. prices": show["real_target"].map(thousands),
+        }
+        if "needed" in show:
+            cols["Your floor"] = show["needed"].map(thousands)
+            cols["Target vs floor"] = show["target_vs_needed"].map(lambda v: f"{v:+.0%}")
+        links = []
+        for _, r in show.iterrows():
+            place = f"{city(r['name'])}, {r['state']}"
+            links.append(" ".join(f'<a class="wl-link" href="{url}" target="_blank" rel="noopener">{name}</a>'
+                                  for name, url in jobs.search_links(title, place).items()))
+        cols["Search openings"] = links
+        ranked_col = {"jobs": "Jobs", "lq": "Concentration", "jobs_per_1000": "Per 1,000 jobs",
+                      "openings": "Openings a year", "real_target": "In U.S. prices"}[job_sort]
+        show_table(show, pd.DataFrame(cols), ranked_col, html_columns=("Search openings",))
+        st.caption("Openings a year are estimates: BLS projects openings for each occupation nationally, so each "
+                   "metro gets that number in proportion to its share of the jobs. Pay to target is the "
+                   f"{level_name} part of local pay, which describes all employers and specialties."
+                   + (" Your floor is the salary that keeps your current life there, after taxes and local prices."
+                      if "needed" in jm else ""))
+
+        st.subheader("Plan your ask")
+        names = jm["name"].tolist()
+        pick = st.selectbox("Metro", names, index=0, key=f"jobs_pick_{soc}")
+        r = jm[jm["name"].eq(pick)].iloc[0]
+        floor = float(r["needed"]) if "needed" in jm else None
+        st.plotly_chart(offer_chart(r, float(r["target_low"]), float(r["target_high"]), floor), width="stretch")
+        ask = (f"In {city(pick)}, ask for **{money(r['target_low'])} to {money(r['target_high'])}**. "
+               f"The local median is {money(r['p50'])} across {int(r['jobs']):,} jobs.")
+        if floor is not None:
+            if floor > r["target_high"]:
+                ask += (f" Keeping your current life there takes **{money(floor)}**, above the whole range, so this "
+                        "move would cost you spending power unless an offer beats the range.")
+            elif floor > r["target_low"]:
+                ask += (f" Keeping your current life there takes **{money(floor)}**, inside the range: treat it as "
+                        "your floor and push for the upper end.")
+            else:
+                ask += (f" Keeping your current life there takes **{money(floor)}**, below the range, so a typical "
+                        "offer at your level leaves you ahead.")
+        st.markdown(ask)
 
 # Rank ------------------------------------------------------------------------------------------
 with tab_rank:
