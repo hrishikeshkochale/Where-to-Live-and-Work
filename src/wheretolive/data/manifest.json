@@ -8,7 +8,7 @@
     "top_code": 239200
   },
   "rpp": {
-    "year": 2024,
+    "year": 2025,
     "publisher": "U.S. Bureau of Economic Analysis"
   },
   "zillow": {
@@ -16,12 +16,12 @@
     "home_value": {
       "month": "2026-10-31",
       "us_latest": 364288.4498953655,
-      "us_2024_avg": 357864.1338358415
+      "us_2025_avg": 361055.0112190591
     },
     "rent": {
       "month": "2026-10-31",
       "us_latest": 1913.2933578962177,
-      "us_2024_avg": 1809.9010944087659
+      "us_2025_avg": 1852.3565848875826
     },
     "metros_matched": 382
   },
@@ -34,7 +34,7 @@
     "San Juan-Bayamon-Caguas, PR"
   ],
   "inputs": {
-    "MARPP.zip": "5dbf2e6ac2af222cc9abc205586c9b480344d89392752eb689c3ec823a34c83e",
+    "MARPP.zip": "0253318617e336a1c97278b309f8ecf01d2f11af99f68d32fc1286e736019a55",
     "Metro_zhvi_uc_sfrcondo_tier_0.33_0.67_sm_sa_month.csv": "3c46d2ca278c39a3d6d90ae369fa8178eda73587b4a1f4147db308f55ebd42a1",
     "Metro_zori_uc_sfrcondomfr_sm_month.csv": "a02ae5e8abaa692f411276fe75714c5148cae0a09cdaa687638241a86b212036",
     "oesm25ma.zip": "cc3e6fa80edf64ab8fd0e8a6472ef1b513a6bcaef2f5018e9649c485793b0b99",

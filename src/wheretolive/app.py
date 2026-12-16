@@ -186,8 +186,8 @@ status = st.sidebar.radio("Tax filing", ["single", "mfj"], horizontal=True,
 local = st.sidebar.checkbox("Include city and county income taxes", value=True,
                             help="Applied when you live in the principal city or county of a metro that levies one.")
 method = st.sidebar.radio("Cost of living", ["current", "bea"],
-                          format_func=lambda m: "BEA 2024, rents updated with Zillow" if m == "current"
-                          else "BEA 2024 as published")
+                          format_func=lambda m: f"BEA {costs.rpp_year()}, rents updated with Zillow"
+                          if m == "current" else f"BEA {costs.rpp_year()} as published")
 man = data.manifest()
 st.sidebar.caption(f"Pay: BLS OEWS {man['oews']['release']}. Prices: BEA RPP {man['rpp']['year']}. "
                    f"Rents and home values: Zillow, {man['zillow']['rent']['month'][:7]}. Taxes: 2026 rules.")

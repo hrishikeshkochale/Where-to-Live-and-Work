@@ -2,17 +2,17 @@
 
 Two versions:
 
-``bea``      BEA Regional Price Parities for 2024, all items. Official, covers
+``bea``      BEA Regional Price Parities for the latest year, all items. Official, covers
              goods, rents, utilities and other services.
 
 ``current``  The BEA index with its housing part moved forward to the latest
              Zillow month. Each metro's BEA rent parity is scaled by how much
-             its Zillow Observed Rent Index grew since the 2024 average,
+             its Zillow Observed Rent Index grew since that year's average,
              relative to U.S. rent growth over the same window, and the change
              enters the all items index with the housing weight below.
 
 The housing weight (0.18) is the share that best reproduces BEA's all items
-index from its four components across the 387 metros in 2024 (least squares,
+index from its four components across the 387 metros (least squares,
 weights summing to one). Relative rent growth is clipped to plus or minus 10%
 so a thin Zillow sample in a small metro cannot swing the index on its own.
 """
@@ -29,12 +29,18 @@ RELATIVE_GROWTH_CLIP = (0.90, 1.10)
 METHODS = ("current", "bea")
 
 
+def rpp_year() -> int:
+    """The year of the BEA price parities in the data."""
+    return int(data.manifest()["rpp"]["year"])
+
+
 def relative_rent_growth(m: pd.DataFrame | None = None) -> pd.Series:
-    """Metro rent growth since 2024 divided by U.S. rent growth (1.0 = same as U.S.)."""
+    """Metro rent growth since the BEA year's average divided by U.S. rent growth (1.0 = same as U.S.)."""
     m = data.metros() if m is None else m
+    year = rpp_year()
     z = data.manifest()["zillow"]["rent"]
-    us_growth = z["us_latest"] / z["us_2024_avg"]
-    rel = (m["rent"] / m["rent_2024"]) / us_growth
+    us_growth = z["us_latest"] / z[f"us_{year}_avg"]
+    rel = (m["rent"] / m[f"rent_{year}"]) / us_growth
     return rel.clip(*RELATIVE_GROWTH_CLIP)
 
 

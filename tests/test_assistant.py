@@ -3,7 +3,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from wheretolive import assistant
+from wheretolive import assistant, compare
+from wheretolive import dataset as data
 
 
 def block(**kw):
@@ -46,7 +47,8 @@ def test_ask_runs_tools_and_returns_the_answer():
     result = second["messages"][-1]["content"][0]
     assert result["type"] == "tool_result" and result["tool_use_id"] == "t1"
     payload = json.loads(result["content"])
-    assert payload["move"]["gross_salary"] == 113103
+    expected = compare.equivalent_salary(134000, data.find_metro("Chicago"), data.find_metro("Austin"))
+    assert payload["move"]["gross_salary"] == round(expected.destination.salary)
     assert payload["move"]["metro"].startswith("Austin")
     assert [m["role"] for m in ans.messages] == ["user", "assistant", "user", "assistant"]
 

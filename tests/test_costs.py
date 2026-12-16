@@ -15,7 +15,7 @@ def test_current_method_moves_only_by_housing_and_is_bounded():
     lo, hi = costs.RELATIVE_GROWTH_CLIP
     max_shift = costs.HOUSING_WEIGHT * m["rpp_housing"] * (hi - 1) + 1e-9
     assert ((cur - bea).abs() <= max_shift).all()
-    missing = m["rent"].isna() | m["rent_2024"].isna()
+    missing = m["rent"].isna() | m[f"rent_{costs.rpp_year()}"].isna()
     assert (cur[missing] == bea[missing]).all()
 
 
