@@ -1,6 +1,49 @@
-[theme]
-base = "light"
-primaryColor = "#2370cd"
+[server]
+enableStaticServing = true
+
+[client]
+toolbarMode = "minimal"
 
 [browser]
 gatherUsageStats = false
+
+# Highway sign palette: sign green, map paper, ink, interstate blue, route red
+[theme]
+base = "light"
+primaryColor = "#006B45"
+backgroundColor = "#F1F4EF"
+secondaryBackgroundColor = "#E3E9E2"
+textColor = "#1D2A24"
+linkColor = "#1D4F91"
+borderColor = "#C9D3CB"
+showWidgetBorder = true
+font = "Overpass, sans-serif"
+headingFont = "Overpass, sans-serif"
+headingFontWeights = [800, 750, 700, 700, 700, 700]
+baseRadius = "0.4rem"
+metricValueFontWeight = 750
+dataframeHeaderBackgroundColor = "#E3E9E2"
+dataframeBorderColor = "#C9D3CB"
+greenColor = "#006B45"
+redColor = "#BF1E2E"
+blueColor = "#1D4F91"
+yellowColor = "#F2B705"
+chartCategoricalColors = ["#006B45", "#1D4F91", "#BF1E2E"]
+
+[[theme.fontFaces]]
+family = "Overpass"
+url = "app/static/overpass-latin-wght-normal.woff2"
+weight = "100 900"
+style = "normal"
+unicodeRange = "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD"
+
+[[theme.fontFaces]]
+family = "Overpass"
+url = "app/static/overpass-latin-ext-wght-normal.woff2"
+weight = "100 900"
+style = "normal"
+unicodeRange = "U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF"
+
+[theme.sidebar]
+backgroundColor = "#E3E9E2"
+secondaryBackgroundColor = "#F1F4EF"
