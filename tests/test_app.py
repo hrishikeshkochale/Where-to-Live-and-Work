@@ -93,3 +93,10 @@ def test_failed_answers_explain_what_to_do(monkeypatch):
     reply = texts(at)[-1]
     assert "was not accepted" in reply and "Add your own key above" in reply
     assert "req_123" not in reply
+
+
+def test_content_starts_below_streamlits_top_bar():
+    from wheretolive import design
+
+    assert float(design.TOP_CLEARANCE.removesuffix("rem")) >= design.HEADER_HEIGHT_REM + 1
+    assert design.CSS.count(f"padding-top: {design.TOP_CLEARANCE}") == 2  # desktop and phone
