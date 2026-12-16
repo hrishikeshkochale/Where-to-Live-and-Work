@@ -190,7 +190,9 @@ src/wheretolive/
   forecast.py          pay outlook: projection, likely range, history, national job outlook
   assistant.py         Ask Claude: tool definitions, tool runner and the conversation loop
   dataset.py           data loading and fuzzy lookup of metros and occupations
+  design.py            the app's highway sign look: palette, stylesheet, signs, shields, route table
   cli.py, app.py       command line and Streamlit app
+  static/              Overpass typeface (SIL Open Font License) and the app icon
   data/                processed data, tax parameters, manifest
 tests/                 offline tests
 validation/            comparison with PolicyEngine US, results and summary
@@ -223,4 +225,4 @@ analysis/forecast/     can recent trends forecast a metro's pay? backtests, resu
 
 ## License
 
-MIT for the code. Source data remains subject to each publisher's terms.
+MIT for the code. Source data remains subject to each publisher's terms. The Overpass typeface, an open-source take on the Highway Gothic lettering of U.S. road signs, is bundled under the SIL Open Font License 1.1 (`src/wheretolive/static/OVERPASS_LICENSE.txt`).

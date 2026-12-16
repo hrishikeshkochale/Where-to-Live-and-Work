@@ -32,6 +32,7 @@ where = ["src"]
 
 [tool.setuptools.package-data]
 "wheretolive.data" = ["*.csv", "*.json", "*.parquet"]
+"wheretolive" = ["static/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

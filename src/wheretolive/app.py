@@ -14,15 +14,15 @@ import streamlit as st
 # Hosted copies (for example Streamlit Community Cloud) run this file without installing the package.
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from wheretolive import assistant, compare, costs, forecast  # noqa: E402
+from wheretolive import assistant, compare, costs, design, forecast  # noqa: E402
 from wheretolive import dataset as data  # noqa: E402
 from wheretolive.taxes import params as tax_params  # noqa: E402
 
-st.set_page_config(page_title="Where to live and work", layout="wide")
+st.set_page_config(page_title="Where to live and work", page_icon=str(Path(__file__).parent / "static" / "shield.png"),
+                   layout="wide")
+st.html(design.CSS)
 
-BLUE = ["#cce3fd", "#9dc8f7", "#6aabf1", "#338ced", "#2370cd", "#1757ac", "#0e3d7e"]
-DIVERGING = [[0.0, "#ec4647"], [0.5, "#efefef"], [1.0, "#1757ac"]]
-INK, INK_2, GRID = "#191919", "#666666", "#e7e7e7"
+INK, INK_2, GRID = design.INK, design.INK_2, "#D7DFD8"
 SORTS = {
     "Balanced score": "score",
     "Take home pay in U.S. average prices": "real_take_home",
@@ -44,6 +44,21 @@ def signed_pct(x) -> str:
 
 def money(x) -> str:
     return "n/a" if x is None or pd.isna(x) else f"${x:,.0f}"
+
+
+def short(name: str) -> str:
+    return name.split(",")[0]
+
+
+def city(name: str) -> str:
+    """The first principal city of a metro, for tight spaces: 'Chicago' for Chicago-Naperville-Elgin, IL-IN."""
+    first = short(name).split("/")[0]
+    return "Winston-Salem" if first.startswith("Winston-Salem") else first.split("-")[0]
+
+
+def show_sign(row: pd.Series, amount: str, note: str) -> None:
+    """The top row of a ranking on a smaller guide sign."""
+    st.html(design.sign(short(row["name"]), amount, note, data.metros().at[row["cbsa"], "state"], small=True))
 
 
 @st.cache_data
@@ -100,21 +115,21 @@ def us_map(df: pd.DataFrame, color: str, title: str, diverging: bool = False, si
     size = df[size_col].astype(float).clip(lower=50) ** 0.5
     size = 6 + 30 * (size - size.min()) / max(size.max() - size.min(), 1)
     vals = df[color].astype(float)
-    marker = dict(size=size, color=vals, line=dict(color="#ffffff", width=1), opacity=0.9,
+    marker = dict(size=size, color=vals, line=dict(color="#ffffff", width=1), opacity=0.92,
                   colorbar=dict(title=dict(text=title, font=dict(color=INK_2)),
                                 tickformat="+.0%" if diverging else "$,.0f"))
     if diverging:
         lim = float(vals.abs().quantile(0.95)) or 0.1
-        marker.update(colorscale=DIVERGING, cmin=-lim, cmax=lim, cmid=0)
+        marker.update(colorscale=design.DIVERGING, cmin=-lim, cmax=lim, cmid=0)
     else:
-        marker.update(colorscale=[[i / (len(BLUE) - 1), c] for i, c in enumerate(BLUE)])
+        marker.update(colorscale=[[i / (len(design.GREENS) - 1), c] for i, c in enumerate(design.GREENS)])
     shown = vals.map((lambda v: f"{v:+.0%}") if diverging else money)
     hover = (df["name"] + "<br>" + title + ": " + shown + f"<br>{size_label}: "
              + df[size_col].map(lambda v: f"{int(v):,}"))
     fig = go.Figure(go.Scattergeo(lat=df["lat"], lon=df["lon"], mode="markers", marker=marker,
                                   text=hover, hoverinfo="text"))
-    fig.update_geos(scope="usa", showland=True, landcolor="#f9f9f9", subunitcolor="#c2c2c2",
-                    showlakes=False, bgcolor="rgba(0,0,0,0)")
+    fig.update_geos(scope="usa", showland=True, landcolor=design.LAND, subunitcolor="#ffffff", subunitwidth=1.5,
+                    countrycolor="#ffffff", showlakes=True, lakecolor="#CFE0E6", bgcolor="rgba(0,0,0,0)")
     fig.update_layout(margin=dict(l=0, r=0, t=0, b=0), height=430, paper_bgcolor="rgba(0,0,0,0)")
     return fig
 
@@ -122,15 +137,15 @@ def us_map(df: pd.DataFrame, color: str, title: str, diverging: bool = False, si
 def pay_range_chart(row: pd.Series, needed: float, median_label: str) -> go.Figure:
     p10, p25, p50, p75, p90 = (float(row[c]) for c in ["p10", "p25", "p50", "p75", "p90"])
     fig = go.Figure()
-    fig.add_trace(go.Scatter(x=[p10, p90], y=[0, 0], mode="lines", line=dict(color=BLUE[2], width=4),
+    fig.add_trace(go.Scatter(x=[p10, p90], y=[0, 0], mode="lines", line=dict(color=design.GREENS[2], width=4),
                              hoverinfo="skip", showlegend=False))
-    fig.add_trace(go.Scatter(x=[p25, p75], y=[0, 0], mode="lines", line=dict(color=BLUE[4], width=16),
+    fig.add_trace(go.Scatter(x=[p25, p75], y=[0, 0], mode="lines", line=dict(color=design.GREEN, width=16),
                              hoverinfo="skip", showlegend=False))
     fig.add_trace(go.Scatter(x=[p50], y=[0], mode="markers", marker=dict(symbol="line-ns", size=26,
                              line=dict(width=3, color=INK)), name=median_label,
                              hovertemplate=f"{median_label}: %{{x:$,.0f}}<extra></extra>"))
     fig.add_trace(go.Scatter(x=[needed], y=[0], mode="markers", marker=dict(symbol="diamond", size=16,
-                             color="#f47230", line=dict(color="#ffffff", width=2)), name="Salary you need",
+                             color=design.RED, line=dict(color="#ffffff", width=2)), name="Salary you need",
                              hovertemplate="Salary you need: %{x:$,.0f}<extra></extra>"))
     for x, label in [(p10, "10th"), (p25, "25th"), (p75, "75th"), (p90, "90th")]:
         fig.add_annotation(x=x, y=0, yshift=-24, text=label, showarrow=False, font=dict(color=INK_2, size=11))
@@ -149,15 +164,15 @@ def outlook_chart(hist: pd.DataFrame | None, proj: forecast.Projection, place: s
                                  line=dict(color=INK_2, width=2, dash="dot"), marker=dict(size=7),
                                  hovertemplate="U.S., May %{x}: %{y:$,.0f}<extra></extra>"))
         fig.add_trace(go.Scatter(x=hist.index, y=hist["metro"], mode="lines+markers", name=f"{place} median",
-                                 line=dict(color=BLUE[4], width=3), marker=dict(size=8),
+                                 line=dict(color=design.GREEN, width=3), marker=dict(size=8),
                                  hovertemplate=f"{place}, May %{{x}}: %{{y:$,.0f}}<extra></extra>"))
     fig.add_trace(go.Scatter(x=[proj.base_year, proj.year], y=[proj.base, proj.median], mode="lines",
-                             line=dict(color=BLUE[4], width=2, dash="dash"), hoverinfo="skip", showlegend=False))
+                             line=dict(color=design.GREEN, width=2, dash="dash"), hoverinfo="skip", showlegend=False))
     fig.add_trace(go.Scatter(
         x=[proj.year], y=[proj.median], mode="markers", name=f"May {proj.year} projection",
-        marker=dict(color=BLUE[4], size=11, symbol="diamond", line=dict(color="#ffffff", width=2)),
+        marker=dict(color=design.GREEN, size=11, symbol="diamond", line=dict(color="#ffffff", width=2)),
         error_y=dict(type="data", symmetric=False, array=[proj.high - proj.median],
-                     arrayminus=[proj.median - proj.low], color=BLUE[3], thickness=2, width=10),
+                     arrayminus=[proj.median - proj.low], color=design.GREENS[4], thickness=2, width=10),
         hovertemplate=(f"May {proj.year}: %{{y:$,.0f}}<br>likely range {money(proj.low)} to {money(proj.high)}"
                        "<extra></extra>")))
     fig.update_xaxes(dtick=1, showgrid=False, tickformat="d")
@@ -226,8 +241,7 @@ man = data.manifest()
 st.sidebar.caption(f"Pay: BLS OEWS {man['oews']['release']}. Prices: BEA RPP {man['rpp']['year']}. "
                    f"Rents and home values: Zillow, {man['zillow']['rent']['month'][:7]}. Taxes: 2026 rules.")
 
-st.title("Where to live and work")
-st.write(f"Pay, taxes and prices for **{title}** across {len(data.metros())} U.S. metros.")
+st.html(design.masthead(title, len(data.metros())))
 
 tab_compare, tab_rank, tab_stretch, tab_remote, tab_home, tab_ask, tab_method = st.tabs(
     ["Compare two metros", "Rank metros", "Where my salary goes furthest", "Remote: keep my salary",
@@ -246,21 +260,25 @@ with tab_compare:
                              value=default_salary, key=f"salary_{soc}_{origin}")
     c = compare.equivalent_salary(salary, origin, dest, status, origin_state, dest_state, local, method)
     a, b = c.origin, c.destination
-    st.metric(f"Salary that matches your life in {b.name}", money(b.salary), f"{c.salary_change:+.1%} versus today",
-              delta_color="off")
+    change = c.salary_change
+    tab = "Same pay" if abs(change) < 0.0005 else f"{abs(change):.1%} {'more' if change > 0 else 'less'}"
+    st.html(design.sign(short(b.name), money(b.salary),
+                        f"buys the life {money(a.salary)} buys in {city(a.name)}, after taxes and local prices.",
+                        b.state, tab=tab))
 
-    rows = [
-        ("Cost of living (U.S. = 100)", f"{a.price_index:.1f}", f"{b.price_index:.1f}"),
-        ("Gross salary", money(a.salary), money(b.salary)),
-        ("Federal income tax", money(a.tax.federal), money(b.tax.federal)),
-        ("Social Security and Medicare", money(a.tax.fica), money(b.tax.fica)),
-        ("State income tax", f"{money(a.tax.state)} ({a.state})", f"{money(b.tax.state)} ({b.state})"),
-        ("Local income tax", money(a.tax.local) + (f" ({a.local_place})" if a.local_place else ""),
-         money(b.tax.local) + (f" ({b.local_place})" if b.local_place else "")),
-        ("Take home pay", money(a.tax.take_home), money(b.tax.take_home)),
-        ("Take home in U.S. average prices", money(a.real_take_home), money(b.real_take_home)),
-    ]
-    st.dataframe(pd.DataFrame(rows, columns=["", a.name, b.name]).set_index(""), width="stretch")
+    def local_tax(side) -> str:
+        return money(side.tax.local) + (f" ({side.local_place})" if side.local_place else " (none)")
+
+    st.html(design.route_table(
+        (city(a.name), a.state), (city(b.name), b.state),
+        [("Cost of living, U.S. = 100", f"{a.price_index:.1f}", f"{b.price_index:.1f}"),
+         ("Gross salary", money(a.salary), money(b.salary)),
+         ("Federal income tax", money(a.tax.federal), money(b.tax.federal)),
+         ("Social Security and Medicare", money(a.tax.fica), money(b.tax.fica)),
+         ("State income tax", f"{money(a.tax.state)} ({a.state})", f"{money(b.tax.state)} ({b.state})"),
+         ("City and county income tax", local_tax(a), local_tax(b)),
+         ("Take home pay", money(a.tax.take_home), money(b.tax.take_home))],
+        total=("Take home in U.S. prices", money(a.real_take_home), money(b.real_take_home))))
 
     st.subheader(f"How that salary compares with local pay for {title.lower()}")
     if dest in w.index:
@@ -353,6 +371,15 @@ with tab_rank:
     if df.empty:
         st.warning("No metros match. Lower the minimum jobs or clear the state filter.")
     else:
+        first = df.iloc[0]
+        amounts = {"score": f"{first['score']:.1f} of 100", "real_take_home": money(first["real_take_home"]),
+                   "p50": money(first["p50"]), "jobs": f"{int(first['jobs']):,} jobs",
+                   "lq": f"{first['lq']:.2f} times", "rent_to_income": f"{first['rent_to_income']:.0%}",
+                   "price_to_income": f"{first['price_to_income']:.1f} times",
+                   "net_migration_rate": f"{signed_pct(first['net_migration_rate'])} a year"}
+        show_sign(first, amounts[key],
+                  f"ranks first for {title.lower()} on {sort_label[0].lower() + sort_label[1:]}, among {len(df)} "
+                  f"metros with at least {min_jobs:,} jobs in the occupation.")
         st.plotly_chart(us_map(df, "real_take_home", "Take home in U.S. prices"), width="stretch")
         show = df.head(top_n)
         table = pd.DataFrame({
@@ -389,11 +416,21 @@ with tab_stretch:
         st.write(f"For each metro: the salary that keeps your current life, and what {title.lower()} there earn "
                  f"at your current pay rank ({compare.rank_phrase(p.attrs['origin_percentile'])} where you live). "
                  "Blue means a like-for-like job beats what you need.")
+        if not p.empty and pd.notna(p.iloc[0]["rank_offer"]):
+            top = p.iloc[0]
+            show_sign(top, f"{top['rank_offer_vs_needed']:+.0%}",
+                      f"A job at your pay rank there pays about {money(top['rank_offer'])}; keeping your life takes "
+                      f"{money(top['needed_salary'])}.")
         st.plotly_chart(us_map(p, "rank_offer_vs_needed", "Pay at your rank vs need", diverging=True),
                         width="stretch")
     else:
         st.write(f"BLS has no pay data for {title.lower()} where you live, so this compares with each metro's "
                  "median instead. Blue means typical local pay beats what you need.")
+        if not p.empty:
+            top = p.iloc[0]
+            show_sign(top, f"{top['median_vs_needed']:+.0%}",
+                      f"Typical pay there is {money(top['p50'])}; keeping your life takes "
+                      f"{money(top['needed_salary'])}.")
         st.plotly_chart(us_map(p, "median_vs_needed", "Median vs need", diverging=True), width="stretch")
     show = p.head(30)
     cols = {
@@ -437,6 +474,10 @@ with tab_remote:
     if rt.empty:
         st.warning("No metros match. Pick a smaller size or clear the state filter.")
     else:
+        top = rt.iloc[0]
+        show_sign(top, f"{top['vs_today']:+.0%}",
+                  f"{'more' if top['vs_today'] >= 0 else 'less'} spending power than today on the same "
+                  f"{money(r_salary)} salary, after state and local tax and local prices.")
         st.plotly_chart(us_map(rt, "vs_today", "Spending power vs today", diverging=True, size_col="total_jobs",
                                size_label="Jobs in metro"), width="stretch")
         show = rt.head(30)
@@ -468,6 +509,11 @@ with tab_home:
     if ht.empty:
         st.warning("No metros match. Lower the minimum jobs.")
     else:
+        top = ht.iloc[0]
+        show_sign(top, f"{money(top['monthly'])} a month",
+                  f"buys the typical {money(top['home_value'])} home. Local median pay for {title.lower()} is "
+                  f"{abs(top['median_vs_needed']):.0%} {'above' if top['median_vs_needed'] >= 0 else 'below'} the "
+                  "income that payment needs.")
         st.plotly_chart(us_map(ht, "median_vs_needed", "Median pay vs income needed", diverging=True,
                                size_col="jobs"), width="stretch")
         show = ht.head(30)
