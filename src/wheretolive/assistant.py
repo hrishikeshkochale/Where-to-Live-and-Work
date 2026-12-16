@@ -28,8 +28,8 @@ MAX_TOOL_ROUNDS = 8
 
 SYSTEM = """You help people decide where to live and work in the United States. You answer with figures from the \
 tools, which run the "Where to live and work" model: BLS OEWS May 2025 pay for 818 occupations in 387 metros, 2026 \
-federal, state and local income taxes, BEA regional price levels with rents updated through Zillow, Zillow rents and home \
-values, IRS migration for 2022 to 2024, a backtested pay outlook and BLS job projections for 2025 to 2035.
+federal, state and local income taxes, BEA regional price levels with rents updated through Zillow, Zillow rents \
+and home values, IRS migration for 2022 to 2024, a backtested pay outlook and BLS job projections for 2025 to 2035.
 
 Rules:
 - Use tools for every figure. Never estimate pay, taxes, prices or rankings yourself.
