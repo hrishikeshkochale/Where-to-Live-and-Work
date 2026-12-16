@@ -30,10 +30,14 @@ SHIELD_PATH = "M6 9 C22 2 38 2 50 9 C62 2 78 2 94 9 C100 40 93 77 50 101 C7 77 0
 SHIELD_MASK = "url(\"data:image/svg+xml," + quote(
     f"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 104'><path d='{SHIELD_PATH}'/></svg>") + "\")"
 
+HEADER_HEIGHT_REM = 3.75  # Streamlit's fixed top bar
+TOP_CLEARANCE = "5rem"
+
 CSS = f"""
 <style>
 html, body, [class*="st-"] {{ font-variant-numeric: tabular-nums; }}
-.block-container {{ padding-top: 2.2rem; max-width: 1180px; }}
+/* Streamlit's top bar (Fork and GitHub on the hosted app) is 3.75rem tall and opaque: start below it */
+.block-container {{ padding-top: {TOP_CLEARANCE}; max-width: 1180px; }}
 
 /* masthead */
 .wl-mast {{ display: flex; align-items: center; gap: 1rem; margin: 0 0 1.4rem; }}
@@ -146,7 +150,7 @@ div[data-baseweb="select"] > div:focus-within, div[data-baseweb="input"]:focus-w
 .wl-foot .wl-shield {{ font-size: 12px; }}
 .wl-foot a {{ color: {IBLUE}; font-weight: 700; }}
 @media (max-width: 640px) {{
-  .block-container {{ padding-top: 4.2rem; }}  /* clear the fixed header that holds the sidebar button */
+  .block-container {{ padding-top: {TOP_CLEARANCE}; }}
   .wl-sign-face {{ padding: 0.9rem 1rem 1rem; column-gap: 0.8rem; }}
   .wl-sign .wl-shield {{ font-size: 16px; }}
   .wl-tab {{ right: 1rem; }}
