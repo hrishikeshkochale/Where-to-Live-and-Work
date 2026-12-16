@@ -19,6 +19,7 @@ from . import compare, forecast
 from . import dataset as data
 
 DEFAULT_MODEL = "claude-sonnet-5-5"
+HOSTED_MODEL = "claude-haiku-5-5"  # when the app answers with its host's key, the cheapest model by default
 MODELS = {
     "claude-sonnet-5-5": "Claude Sonnet 5.5 (balanced)",
     "claude-haiku-5-5": "Claude Haiku 5.5 (fastest, cheapest)",
@@ -260,8 +261,9 @@ def ask(question: str, api_key: str | None = None, history: list[dict] | None = 
     messages = list(history or []) + [{"role": "user", "content": question}]
     calls: list[tuple[str, dict]] = []
     for _ in range(MAX_TOOL_ROUNDS):
-        resp = client.messages.create(model=model, max_tokens=max_tokens, system=SYSTEM, tools=TOOLS,
-                                      messages=messages)
+        # the system prompt and tools repeat on every round, so mark them for prompt caching
+        resp = client.messages.create(model=model, max_tokens=max_tokens, tools=TOOLS, messages=messages,
+                                      system=[{"type": "text", "text": SYSTEM, "cache_control": {"type": "ephemeral"}}])
         content = _get(resp, "content")
         messages.append({"role": "assistant", "content": content})
         if _get(resp, "stop_reason") != "tool_use":
