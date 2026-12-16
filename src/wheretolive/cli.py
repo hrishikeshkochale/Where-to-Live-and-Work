@@ -6,6 +6,7 @@ Examples:
   wheretolive rank --occupation 15-1252 --salary 120000 --from Chicago
   wheretolive remote --salary 120000 --from "San Francisco"
   wheretolive home --occupation "registered nurses" --down 10
+  wheretolive jobs --occupation "data scientists" --level early --from Chicago --salary 95000
   wheretolive occupations nurse
   wheretolive ask "Where would a nurse's pay go furthest in Texas?"   (needs ANTHROPIC_API_KEY)
 """
@@ -17,7 +18,7 @@ import sys
 
 import pandas as pd
 
-from . import assistant, compare, forecast
+from . import assistant, compare, forecast, jobs
 from . import dataset as data
 
 SORT_CHOICES = ["real_take_home", "score", "p50", "jobs", "lq", "rent_to_income", "price_to_income", "price_index",
@@ -167,6 +168,37 @@ def cmd_home(a: argparse.Namespace) -> None:
     print(out.head(a.top).to_string())
 
 
+def cmd_jobs(a: argparse.Namespace) -> None:
+    soc = data.find_occupation(a.occupation)
+    origin = data.find_metro(a.from_metro) if a.from_metro else None
+    if (origin is None) != (a.salary is None):
+        sys.exit("Give both --from and --salary to compare offers with your current life.")
+    try:
+        df = jobs.market(soc, a.level, a.min_jobs, a.state, origin, a.salary, a.status, a.from_state, not a.no_local,
+                         a.method, a.by)
+    except ValueError as e:
+        sys.exit(str(e))
+    title = data.occupations().at[soc, "title"]
+    lo, hi = df.attrs["band"]
+    level = jobs.LEVELS[a.level][0].lower()
+    print(f"{title}: where the jobs are, and pay to target at {level} "
+          f"({compare.ordinal(lo)} to {compare.ordinal(hi)} percentile of local pay)\n")
+    cols = {
+        "Metro": df["name"],
+        "Jobs": df["jobs"].map(lambda v: f"{int(v):,}"),
+        "Concentration": df["lq"].map(lambda v: "n/a" if pd.isna(v) else f"{v:.2f}"),
+        "Openings/yr": df["openings"].map(lambda v: "n/a" if pd.isna(v) else f"{v:,.0f}"),
+        "Target low": df["target_low"].map(money),
+        "Target high": df["target_high"].map(money),
+        "Target, U.S. prices": df["real_target"].map(money),
+    }
+    if "needed" in df:
+        cols["Your floor"] = df["needed"].map(money)
+        cols["Target vs floor"] = df["target_vs_needed"].map(pct)
+    print(pd.DataFrame(cols).head(a.top).to_string())
+    print("\nOpenings are estimated from BLS national projections in proportion to each metro's jobs.")
+
+
 def cmd_occupations(a: argparse.Namespace) -> None:
     df = data.search_occupations(a.query or "", limit=a.top)
     out = df[["soc", "title", "us_median", "us_jobs", "metros"]].copy()
@@ -250,6 +282,20 @@ def build_parser() -> argparse.ArgumentParser:
     hm.add_argument("--state", nargs="*")
     hm.add_argument("--top", type=int, default=20)
     hm.set_defaults(func=cmd_home)
+
+    jb = sub.add_parser("jobs", help="where an occupation's jobs are and the pay to target at your level")
+    jb.add_argument("--occupation", required=True)
+    jb.add_argument("--level", default="experienced", choices=list(jobs.LEVELS),
+                    help="entry, early, experienced or senior; match carries your current pay rank (needs --from)")
+    jb.add_argument("--by", default="jobs", choices=list(jobs.SORTS))
+    jb.add_argument("--from", dest="from_metro", help="where you live now, to show the salary that keeps your life")
+    jb.add_argument("--from-state")
+    jb.add_argument("--salary", type=float)
+    jb.add_argument("--min-jobs", type=int, default=250)
+    jb.add_argument("--state", nargs="*")
+    jb.add_argument("--top", type=int, default=20)
+    common(jb)
+    jb.set_defaults(func=cmd_jobs)
 
     o = sub.add_parser("occupations", help="search the occupation list")
     o.add_argument("query", nargs="?")

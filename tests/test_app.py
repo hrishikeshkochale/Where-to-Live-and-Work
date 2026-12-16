@@ -100,3 +100,9 @@ def test_content_starts_below_streamlits_top_bar():
 
     assert float(design.TOP_CLEARANCE.removesuffix("rem")) >= design.HEADER_HEIGHT_REM + 1
     assert design.CSS.count(f"padding-top: {design.TOP_CLEARANCE}") == 2  # desktop and phone
+
+
+def test_job_hunt_tab_plans_an_ask(calls):
+    at = start()
+    assert "Plan your ask" in [h.value for h in at.subheader]
+    assert any("ask for" in m.value for m in at.markdown)

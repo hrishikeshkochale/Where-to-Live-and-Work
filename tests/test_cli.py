@@ -31,3 +31,11 @@ def test_search_commands(capsys):
 def test_errors_return_nonzero(capsys):
     assert main(["compare", "--from", "zzzz qqqq", "--to", "Austin", "--salary", "1"]) == 1
     assert main(["rank", "--occupation", "nurse", "--salary", "90000"]) == 2
+
+
+def test_jobs_command(capsys):
+    main(["jobs", "--occupation", "data scientists", "--level", "early", "--from", "Chicago", "--salary", "95000",
+          "--top", "3"])
+    out = capsys.readouterr().out
+    assert "Data Scientists: where the jobs are" in out and "25th to 50th percentile" in out
+    assert "Your floor" in out and "New York-Newark-Jersey City" in out

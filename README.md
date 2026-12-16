@@ -6,15 +6,16 @@
 
 This project answers that for 387 U.S. metro areas and 818 occupations. It combines Bureau of Labor Statistics pay and job counts, 2026 federal, state and local income taxes, Bureau of Economic Analysis price levels, and Zillow rents and home values, then ranks metros for a profession. Five professions are featured: software developers, registered nurses, accountants and auditors, data scientists and management analysts.
 
-![Compare two metros](docs/compare.png)
+![Compare](docs/compare.png)
 
 ## What it does
 
 * **Compare two metros.** Enter your metro, salary and target metro. The app returns the gross salary that keeps your spending power the same after taxes and local prices, shows every tax line on both sides, and places that salary on the target metro's pay distribution for your occupation.
+* **Job hunt.** Where the jobs for your occupation are (count, concentration, jobs per 1,000 workers and estimated openings a year), the pay to target at your level in each metro, the floor that keeps your current life, and links to search openings there. A planner shows where your ask sits on local pay.
 * **Rank metros for a profession.** Sort by take home pay in local prices, median pay, job count, job concentration, rent burden, home price to income, net migration, or a balanced score with adjustable weights. Filter by state and minimum jobs, see it on a map, download the table.
 * **Pay at your rank.** BLS medians ignore experience, so the app also finds your current percentile among local workers in your occupation and what the same percentile pays in the other metro. That is closer to the offer you would actually get.
-* **Where my salary goes furthest.** For every metro, the salary you would need and what a job at your pay rank pays there.
-* **Remote: keep my salary.** Same paycheck, live anywhere: spending power in every metro after state and local tax and prices, compared with today.
+* **Where pay goes furthest.** For every metro, the salary you would need and what a job at your pay rank pays there.
+* **Remote work.** Same paycheck, live anywhere: spending power in every metro after state and local tax and prices, compared with today.
 * **Pay outlook.** Where the median for your occupation in the target metro has been since 2021, where it is likely to be in May 2028 with a backtested range, and BLS's national job projections for 2025 to 2035.
 * **Buy a home.** The monthly mortgage and property tax on each metro's typical home at today's 30-year rate, the income that payment needs, and how far the local median pay for your occupation clears it or falls short.
 * **Ask Claude.** Type a question such as "I earn $120,000 as a nurse in Chicago; where in Texas would that go furthest?" Claude answers by calling this project's own functions, so every figure matches the other tabs, and shows the calculations it ran. The live app answers the first questions of each visit for free; visitors can add their own Anthropic API key for more.
@@ -43,13 +44,17 @@ A few comparisons the tool makes easy:
 
 The Chicago to Austin software developer needs $114,428, which sits near the 34th percentile of Austin software developer pay, so most local offers would beat it. Matched by rank instead, a Chicago developer earning $134,000 (about the local median of $134,380) would expect about $133,737 in Austin, which is 14.9% more spending power. The Austin to New York move needs $193,194, around the 67th percentile in New York, because New York adds state tax, a city income tax and a cost of living index of 114.4.
 
+For job seekers the biggest market and the densest one differ. New York has the most software developer jobs (121,000), but San Jose has the highest concentration, 7.1 times the national share, or 79 of every 1,000 jobs. An experienced developer leaving Chicago on $134,000 should aim for $167,280 to $211,860 in Seattle (the 50th to 75th percentile there), and the middle of that range is 41% above the $134,729 that keeps their current life.
+
+![Job hunt](docs/jobs.png)
+
 Buying is a different map. With 20% down at the 7.21% 30-year rate of December 3, 2026, mortgage and property tax on the typical home stay within 28% of the local median pay for software developers in 78% of metros with at least 1,000 of them, for data scientists in 60%, registered nurses in 58%, management analysts in 44% and accountants and auditors in 29%. The typical Austin home ($409,032) needs $117,719 of income; Seattle's ($712,034) needs $187,467.
 
 ![Buy a home](docs/home.png)
 
 For remote workers, keeping a $187,000 salary (the San Francisco median for software developers) while moving out of San Francisco raises spending power by 55% in McAllen, 48% in El Paso and 43% in Chattanooga among metros with at least 250,000 jobs.
 
-![Remote: keep my salary](docs/remote.png)
+![Remote work](docs/remote.png)
 
 ![Rank metros](docs/rank.png)
 
@@ -96,11 +101,13 @@ Only roughly, and not from local trends. [analysis/forecast](analysis/forecast) 
 
 **Pay.** BLS Occupational Employment and Wage Statistics, May 2025: 10th, 25th, 50th, 75th and 90th percentile annual wages, mean wage, employment, jobs per 1,000 and location quotient for every detailed occupation BLS publishes for each metro. Where BLS reports a wage only as "$239,200 or more", the app uses $239,200 (or the next lower percentile when that is higher) and flags it.
 
+**Job hunt.** BLS does not publish pay by experience, so levels use parts of each metro's distribution: entry level is the 10th to 25th percentile, early career the 25th to 50th, experienced the 50th to 75th and senior the 75th to 90th; "match my current pay" carries your own percentile instead. Concentration is BLS's location quotient, the occupation's share of local jobs divided by its share nationally. Openings a year are estimates: BLS projects openings only nationally, so each metro gets the national figure in proportion to its share of the occupation's jobs. Your floor is the equivalent salary from the Compare tab.
+
 **Buying a home.** Zillow's typical home value for the metro, 20% down (adjustable), a 30-year fixed loan at Freddie Mac's latest weekly average rate, and property tax at the metro's effective rate: median real estate taxes paid divided by median owner home value from the Census Bureau's 2020 to 2024 American Community Survey. The income needed is the payment divided by 28%, the front-end ratio lenders commonly use. ACS reports taxes of $10,000 or more as $10,001, so the few metros at that cap are flagged.
 
 **Pay outlook.** Today's median grown at the job-weighted average growth of U.S. occupation medians from May 2023 to May 2025 (3.5% a year). The likely range is the 10th to 90th percentile of outcomes around that pace in backtests on May 2021 to May 2025 data, by the number of jobs in the metro and occupation. History comes from the OEWS files for May 2021 to May 2025; BLS moved to the 2023 metro boundaries in May 2024, so the 21 metros with new codes, mostly in New England, are mapped forward and flagged. National job growth is from BLS Employment Projections 2025 to 2035.
 
-**Ask Claude.** The assistant (`src/wheretolive/assistant.py`) gives Claude five tools that wrap the model: compare two metros, rank metros for an occupation, remote mode, a metro profile (prices, taxes, home costs, migration, pay outlook) and occupation search. Its instructions require a tool call for every figure, state the defaults (single filer, local taxes on) and ask it to say what the model leaves out. A visitor's own API key stays in the browser session and goes only to Anthropic; with it they can pick Claude Sonnet 5.5 (the default), Haiku 5.5 or Opus 5.5. The host can also put a key in Streamlit secrets so visitors need none. Answers on the host's key use Claude Haiku 5.5 and are capped at 10 questions per visit and 100 a day across all visitors, all adjustable in secrets, and the system prompt and tools are marked for prompt caching because they repeat on every tool round.
+**Ask Claude.** The assistant (`src/wheretolive/assistant.py`) gives Claude six tools that wrap the model: compare two metros, rank metros for an occupation, the job market for an occupation, remote mode, a metro profile (prices, taxes, home costs, migration, pay outlook) and occupation search. Its instructions require a tool call for every figure, state the defaults (single filer, local taxes on) and ask it to say what the model leaves out. A visitor's own API key stays in the browser session and goes only to Anthropic; with it they can pick Claude Sonnet 5.5 (the default), Haiku 5.5 or Opus 5.5. The host can also put a key in Streamlit secrets so visitors need none. Answers on the host's key use Claude Haiku 5.5 and are capped at 10 questions per visit and 100 a day across all visitors, all adjustable in secrets, and the system prompt and tools are marked for prompt caching because they repeat on every tool round.
 
 **Balanced score.** The average of percentile ranks for take home pay in local prices (weight 0.5), the log of job count (0.25) and the share of median pay that typical rent takes (0.25), computed among the metros that pass your filters.
 
@@ -108,7 +115,7 @@ Only roughly, and not from local trends. [analysis/forecast](analysis/forecast) 
 
 **Against PolicyEngine US.** `validation/policyengine_check.py` runs 4,180 cases through [PolicyEngine US](https://github.com/PolicyEngine/policyengine-us), an open source model of federal and state tax law: every state and DC, single and married with one earner, wages from $30,000 to $400,000. State income tax differs by $22 on average (94% of cases within $25), federal by $39, payroll tax by $0, and the four local taxes PolicyEngine models (New York City, Philadelphia, Baltimore City and Marion County) by $3. The first run found real gaps, including five states that changed their tax law in spring 2026 and New York City's school tax credits, all fixed. What remains is explained in [validation/README.md](validation/README.md).
 
-**Test suite** (131 tests, runs offline in about ten seconds):
+**Test suite** (140 tests, runs offline in about ten seconds):
 
 * Federal tax, FICA, state tax and the 2026 law changes against hand calculations, including the phase-outs and recapture rules above.
 * New York State and New York City tax at $100,000 matching PolicyEngine to the cent ($4,859.75 state, $3,174.69 city).
@@ -117,6 +124,7 @@ Only roughly, and not from local trends. [analysis/forecast](analysis/forecast) 
 * Every local tax points at a metro in the right state, and every metro's states have tax parameters.
 * The Ask Claude tab runs headless in Streamlit's AppTest with a stubbed answer: visitors without a host key must paste one, the host key answers with the host model, and the per-visit and daily caps stop further questions unless a visitor adds their own key.
 * The assistant's tool loop runs against a scripted client and, through the Anthropic Python SDK with a mocked network, checks the exact request it sends: system prompt, tool definitions, tool results matched to their calls, and conversation history.
+* Job hunt targets equal the published percentiles for each level, openings add up to the national projection in proportion to jobs, the floor equals the equivalent salary, and matching carries your pay rank.
 * The pay outlook grows at the stated pace, its ranges widen with the horizon and narrow with metro size, history for Austin software developers matches the 2025 data, and the history builder maps New England's old codes forward and skips Excel lock files inside BLS zips.
 * The migration builder reproduces the IRS figures for Autauga County, AL, and moves between two counties of one metro cancel.
 
@@ -148,6 +156,8 @@ wheretolive rank --occupation 13-2011 --state TX OK LA
 wheretolive rank --occupation "software developers" --by net_migration_rate --min-jobs 5000
 wheretolive remote --salary 187000 --from "San Francisco" --min-metro-jobs 250000
 wheretolive home --occupation "registered nurses" --min-jobs 1000 --top 15
+wheretolive jobs --occupation "software developers" --from Chicago --salary 134000 --top 15
+wheretolive jobs --occupation "registered nurses" --level entry --by lq --min-jobs 2000
 ANTHROPIC_API_KEY=... wheretolive ask "Where would a nurse's pay go furthest in Texas?" --show-tools
 wheretolive occupations analyst
 ```
@@ -188,6 +198,7 @@ src/wheretolive/
   costs.py             cost of living index and rent update
   compare.py           equivalent salary, pay at your rank, remote mode, home buying, rankings, score
   forecast.py          pay outlook: projection, likely range, history, national job outlook
+  jobs.py              job hunt: where the jobs are, pay to target by level, floor, search links
   assistant.py         Ask Claude: tool definitions, tool runner and the conversation loop
   dataset.py           data loading and fuzzy lookup of metros and occupations
   design.py            the app's highway sign look: palette, stylesheet, signs, shields, route table

@@ -57,10 +57,10 @@ html, body, [class*="st-"] {{ font-variant-numeric: tabular-nums; }}
   font-weight: 800; font-size: 0.95em; line-height: 1; letter-spacing: 0.01em; }}
 
 /* tabs read like a row of route choices */
-div[data-baseweb="tab-list"] {{ gap: 1.6rem; border-bottom: 1px solid {RULE}; }}
-button[data-baseweb="tab"] p {{ font-size: 1rem; font-weight: 600; color: {INK_2}; }}
-button[data-baseweb="tab"][aria-selected="true"] p {{ color: {INK}; font-weight: 750; }}
-div[data-baseweb="tab-highlight"] {{ height: 4px; background: {GREEN}; }}
+[role="tablist"] {{ gap: 0.15rem 0.85rem; flex-wrap: wrap; }}
+[data-testid="stTab"] p {{ font-size: 0.98rem; font-weight: 600; color: {INK_2}; white-space: nowrap; }}
+[data-testid="stTab"][aria-selected="true"] p {{ color: {INK}; font-weight: 750; }}
+[data-testid="stTab"] .react-aria-SelectionIndicator {{ height: 4px; background: {GREEN}; }}
 
 /* the guide sign */
 .wl-sign {{ position: relative; background: {GREEN}; color: #fff; border-radius: 16px; padding: 9px;
@@ -143,6 +143,9 @@ div[data-baseweb="select"] > div:focus-within, div[data-baseweb="input"]:focus-w
 .wl-table .wl-place span.wl-end {{ display: flex; align-items: center; gap: 0.55rem; line-height: 1.2; }}
 .wl-table .wl-shield {{ font-size: 9.5px; }}
 .wl-table tbody tr:hover {{ background: #fff; }}
+.wl-table a.wl-link {{ color: {IBLUE}; font-weight: 700; text-decoration: none; margin-left: 0.6rem; }}
+.wl-table a.wl-link:hover {{ text-decoration: underline; }}
+.wl-table a.wl-link:first-child {{ margin-left: 0; }}
 
 /* footer */
 .wl-foot {{ margin-top: 3rem; padding: 1.2rem 0 0.4rem; border-top: 2px solid {INK}; color: {INK_2};
@@ -158,6 +161,12 @@ div[data-baseweb="select"] > div:focus-within, div[data-baseweb="input"]:focus-w
 }}
 </style>
 """
+
+
+def city_name(metro: str) -> str:
+    """The first principal city of a metro, for tight spaces: 'Chicago' for 'Chicago-Naperville-Elgin, IL-IN'."""
+    first = metro.split(",")[0].split("/")[0]
+    return "Winston-Salem" if first.startswith("Winston-Salem") else first.split("-")[0]
 
 
 def shield(text: str, title: str | None = None) -> str:
@@ -209,11 +218,13 @@ def notice(text: str) -> str:
     return f'<div class="wl-warn" role="note"><i aria-hidden="true"></i><div>{escape(text)}</div></div>'
 
 
-def ranking_table(table, names: list[str], states: list[str], highlight: str | None = None, start: int = 1) -> str:
+def ranking_table(table, names: list[str], states: list[str], highlight: str | None = None, start: int = 1,
+                  html_columns: tuple[str, ...] = ()) -> str:
     """A ranking as an HTML table: rank, state shield and metro, then the formatted columns of table.
 
-    table holds display strings; its "Metro" column is replaced by the shield and the short metro name, with the
-    full name kept as a tooltip. The column named highlight is the one the list is ranked by.
+    table holds display strings; its "Metro" column is replaced by the state shield and the first principal city,
+    with the full metro name kept as a tooltip. The column named highlight is the one the list is ranked by.
+    Columns named in html_columns hold HTML built by the app (links) and are not escaped.
     """
     cols = [c for c in table.columns if c != "Metro"]
     hl = ' class="wl-hl"'
@@ -222,8 +233,9 @@ def ranking_table(table, names: list[str], states: list[str], highlight: str | N
     rows = []
     for i, (name, state, (_, r)) in enumerate(zip(names, states, table.iterrows(), strict=True)):
         place = (f'<span class="wl-end">{shield(state)}<span title="{escape(name)}">'
-                 f'{escape(name.split(",")[0])}</span></span>')
-        cells = "".join(f"<td{hl if c == highlight else ''}>{escape(str(r[c]))}</td>" for c in cols)
+                 f'{escape(city_name(name))}</span></span>')
+        cells = "".join(f"<td{hl if c == highlight else ''}>{r[c] if c in html_columns else escape(str(r[c]))}</td>"
+                        for c in cols)
         rows.append(f'<tr><td class="wl-n">{start + i}</td><td class="wl-place">{place}</td>{cells}</tr>')
     return (f'<div class="wl-table-wrap"><table class="wl-table"><thead><tr>{head}</tr></thead>'
             f'<tbody>{"".join(rows)}</tbody></table></div>')

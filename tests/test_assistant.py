@@ -70,6 +70,7 @@ def test_ask_keeps_history_and_stops_runaway_tool_loops():
     ("remote_salary", {"salary": 187000, "from_metro": "San Francisco", "min_metro_jobs": 250000}, "rows"),
     ("metro_profile", {"metro": "Raleigh", "occupation": "data scientists"}, "pay_outlook"),
     ("find_occupations", {"query": "nurse"}, "rows"),
+    ("job_market", {"occupation": "nurses", "level": "entry", "from_metro": "NYC", "salary": 90000}, "rows"),
 ])
 def test_each_tool_returns_json(name, args, key):
     out = json.loads(assistant.run_tool(name, args))
