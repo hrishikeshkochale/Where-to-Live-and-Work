@@ -14,6 +14,11 @@ import streamlit as st
 # Hosted copies (for example Streamlit Community Cloud) run this file without installing the package.
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from wheretolive import reload as _reload  # noqa: E402
+
+if _reload.reload_if_changed():  # a deploy changed code under a running app
+    st.cache_data.clear()
+
 from wheretolive import assistant, compare, costs, design, forecast, jobs  # noqa: E402
 from wheretolive import dataset as data  # noqa: E402
 from wheretolive.taxes import params as tax_params  # noqa: E402
