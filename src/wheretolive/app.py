@@ -56,6 +56,37 @@ def city(name: str) -> str:
     return "Winston-Salem" if first.startswith("Winston-Salem") else first.split("-")[0]
 
 
+STATIC = Path(__file__).parent / "static"
+AVATARS = {"user": str(STATIC / "avatar_you.png"), "assistant": str(STATIC / "avatar_answer.png")}
+
+
+def answer_error(e: Exception, on_host: bool) -> str:
+    """Plain words for a failed Ask Claude request: what went wrong and what to do."""
+    status, text = getattr(e, "status_code", None), str(e).lower()
+    whose = "This site's" if on_host else "Your"
+    if status == 401:
+        return f"{whose} Anthropic API key was not accepted. " + (
+            "Add your own key above, or try again later." if on_host else "Check the key and paste it again.")
+    if "credit balance" in text or status == 402:
+        return f"{whose} Anthropic account is out of credit. " + (
+            "Add your own key above, or try again later." if on_host else "Add credit in the Anthropic Console.")
+    if status == 429:
+        return "Too many questions at once. Wait a minute and ask again."
+    if status is not None and status >= 500:
+        return "Claude is busy right now. Ask again in a minute."
+    return "Claude could not be reached just now. Check your connection and ask again."
+
+
+def notice(text: str) -> None:
+    st.html(design.notice(text))
+
+
+def show_table(show: pd.DataFrame, table: pd.DataFrame, highlight: str | None) -> None:
+    """A ranking with a state shield on every row; highlight names the column the ranking follows."""
+    states = data.metros().loc[show["cbsa"], "state"].tolist()
+    st.html(design.ranking_table(table, show["name"].tolist(), states, highlight))
+
+
 def show_sign(row: pd.Series, amount: str, note: str) -> None:
     """The top row of a ranking on a smaller guide sign."""
     st.html(design.sign(short(row["name"]), amount, note, data.metros().at[row["cbsa"], "state"], small=True))
@@ -301,7 +332,7 @@ with tab_compare:
                 st.caption("Your salary is outside the published 10th to 90th percentile range, so this scales "
                            "it by the ratio of the two metros' nearest published percentile.")
     else:
-        st.info(f"BLS publishes no pay estimate for {title} in {b.name}.")
+        notice(f"BLS publishes no pay estimate for {title} in {b.name}.")
 
     proj = forecast.project(dest, soc)
     if proj is not None:
@@ -369,7 +400,7 @@ with tab_rank:
     key = SORTS[sort_label]
     df = df.sort_values(key, ascending=key in {"rent_to_income", "price_to_income"}, na_position="last")
     if df.empty:
-        st.warning("No metros match. Lower the minimum jobs or clear the state filter.")
+        notice("No metros match. Lower the minimum jobs or clear the state filter.")
     else:
         first = df.iloc[0]
         amounts = {"score": f"{first['score']:.1f} of 100", "real_take_home": money(first["real_take_home"]),
@@ -394,9 +425,12 @@ with tab_rank:
             "Net migration": show["net_migration_rate"].map(signed_pct),
             "Score": show["score"].map(lambda v: f"{v:.1f}"),
         })
-        table.index = range(1, len(table) + 1)
-        st.dataframe(table, width="stretch", height=35 * (len(table) + 1) + 3,
-                     column_config={"Metro": st.column_config.TextColumn("Metro", width="medium")})
+        if key == "price_to_income":
+            table["Home price to pay"] = show["price_to_income"].map(lambda v: "n/a" if pd.isna(v) else f"{v:.1f}x")
+        ranked_by = {"score": "Score", "real_take_home": "Real take home", "p50": "Median pay", "jobs": "Jobs",
+                     "lq": "Concentration", "rent_to_income": "Rent share", "price_to_income": "Home price to pay",
+                     "net_migration_rate": "Net migration"}
+        show_table(show, table, ranked_by.get(key))
         st.download_button("Download all rows as CSV", df.drop(columns=["lat", "lon"]).to_csv(index=False),
                            file_name=f"metros_{soc}.csv", mime="text/csv")
 
@@ -445,9 +479,7 @@ with tab_stretch:
         "Median vs need": show["median_vs_needed"].map(lambda v: f"{v:+.0%}"),
         "Jobs": show["jobs"].map(lambda v: f"{int(v):,}"),
     })
-    table = pd.DataFrame(cols)
-    table.index = range(1, len(table) + 1)
-    st.dataframe(table, width="stretch", height=35 * (len(table) + 1) + 3)
+    show_table(show, pd.DataFrame(cols), "Rank pay vs need" if have_rank else "Median vs need")
 
 # Remote ----------------------------------------------------------------------------------------
 with tab_remote:
@@ -472,7 +504,7 @@ with tab_remote:
              "with today. Taxes follow where you live; rules that tax remote work where the employer is, such as "
              "New York's, are not modeled.")
     if rt.empty:
-        st.warning("No metros match. Pick a smaller size or clear the state filter.")
+        notice("No metros match. Pick a smaller size or clear the state filter.")
     else:
         top = rt.iloc[0]
         show_sign(top, f"{top['vs_today']:+.0%}",
@@ -490,8 +522,7 @@ with tab_remote:
             "Rent share of salary": show["rent_share"].map(lambda v: "n/a" if pd.isna(v) else f"{v:.0%}"),
             "Home price to salary": show["home_price_to_salary"].map(lambda v: "n/a" if pd.isna(v) else f"{v:.1f}x"),
         })
-        table.index = range(1, len(table) + 1)
-        st.dataframe(table, width="stretch", height=35 * (len(table) + 1) + 3)
+        show_table(show, table, "Spending power vs today")
 
 # Buy a home ------------------------------------------------------------------------------------
 with tab_home:
@@ -507,7 +538,7 @@ with tab_home:
              f"under the common 28% guideline, and how the local median for {title.lower()} compares. Blue means "
              "a typical worker in this job could buy the typical home on one income.")
     if ht.empty:
-        st.warning("No metros match. Lower the minimum jobs.")
+        notice("No metros match. Lower the minimum jobs.")
     else:
         top = ht.iloc[0]
         show_sign(top, f"{money(top['monthly'])} a month",
@@ -528,8 +559,7 @@ with tab_home:
             "Local median": show["p50"].map(money),
             "Median vs needed": show["median_vs_needed"].map(lambda v: f"{v:+.0%}"),
         })
-        table.index = range(1, len(table) + 1)
-        st.dataframe(table, width="stretch", height=35 * (len(table) + 1) + 3)
+        show_table(show, table, "Median vs needed")
         st.caption("Excludes homeowners insurance, HOA dues and mortgage insurance. Property tax uses each metro's "
                    "effective rate from the Census Bureau's 2020 to 2024 American Community Survey (median taxes "
                    "paid divided by median home value); ACS caps reported taxes at $10,000, which understates the "
@@ -559,7 +589,7 @@ with tab_ask:
     st.session_state.setdefault("chat_api", [])
     st.session_state.setdefault("hosted_asked", 0)
     for msg in st.session_state["chat"]:
-        with st.chat_message(msg["role"]):
+        with st.chat_message(msg["role"], avatar=AVATARS[msg["role"]]):
             st.markdown(msg["text"].replace("$", "\\$"))
             if msg.get("tools"):
                 with st.expander("How this was worked out"):
@@ -593,7 +623,7 @@ with tab_ask:
                 st.session_state["chat_api"] = ans.messages
                 st.session_state["chat"].append({"role": "assistant", "text": ans.text, "tools": ans.tool_calls})
             except Exception as e:  # bad key, no credit, network
-                st.session_state["chat"].append({"role": "assistant", "text": f"Claude could not answer: {e}"})
+                st.session_state["chat"].append({"role": "assistant", "text": answer_error(e, on_host)})
         st.rerun()
     if st.session_state["chat"] and st.button("Start over"):
         st.session_state["chat"], st.session_state["chat_api"] = [], []
@@ -601,6 +631,10 @@ with tab_ask:
 
 with tab_method:
     w8 = costs.implied_weights()
+
+    def wt(v: float) -> str:
+        return f"{0.0 if abs(v) < 0.005 else v:.2f}"
+
     st.markdown(f"""
 **Same life, different city.** Your take home pay today, divided by your metro's cost of living index,
 is the spending power to match. The app finds the gross salary in the other metro whose take home pay,
@@ -616,7 +650,7 @@ $239,200 (or the next lower percentile, if that is higher) and flags it.
 moves BEA's housing component forward with Zillow's Observed Rent Index through
 {man['zillow']['rent']['month'][:7]}, using each metro's rent growth relative to the U.S. and a housing
 weight of {costs.HOUSING_WEIGHT:.2f}. Fitting BEA's all items index on its four components gives weights of
-{w8['goods']:.2f} goods, {w8['housing']:.2f} housing, {w8['utilities']:.2f} utilities and {w8['other']:.2f}
+{wt(w8['goods'])} goods, {wt(w8['housing'])} housing, {wt(w8['utilities'])} utilities and {wt(w8['other'])}
 other services. Relative rent growth is clipped to plus or minus 10%.
 
 **Taxes.** 2026 federal brackets (IRS Rev. Proc. 2025-32), taking the larger of the standard deduction and
@@ -651,3 +685,5 @@ deduction for federal tax, states that require itemizing on the state return whe
 rules that tax remote workers where the employer is, local income taxes outside the listed cities and
 counties, and households with two earners.
 """)
+
+st.html(design.footer("https://github.com/hrishikeshkochale/Where-to-Live-and-Work", "Hrishikesh Kochale"))
