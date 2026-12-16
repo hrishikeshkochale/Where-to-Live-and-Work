@@ -24,28 +24,28 @@ Single filer, local income taxes included, cost of living with rents updated to 
 
 | Profession | U.S. median pay | Top 3 by balanced score | Highest take home pay in local prices |
 |---|---|---|---|
-| Software developers | $135,980 | Austin, San Antonio, Seattle | San Jose ($126,099) |
-| Registered nurses | $97,550 | Sacramento, Portland OR, Vallejo | San Jose ($128,156) |
-| Accountants and auditors | $83,680 | Charlotte, Denver, Tulsa | Midland TX ($83,937) |
-| Data scientists | $120,230 | Seattle, Dallas, Austin | Seattle ($111,577) |
-| Management analysts | $101,860 | Austin, Seattle, Durham | Huntsville AL ($96,759) |
+| Software developers | $135,980 | Austin, San Antonio, Seattle | San Jose ($123,747) |
+| Registered nurses | $97,550 | Sacramento, Portland OR, Vallejo | San Jose ($125,766) |
+| Accountants and auditors | $83,680 | Charlotte, Denver, Tulsa | Midland TX ($84,692) |
+| Data scientists | $120,230 | Seattle, Dallas, Charlotte | Seattle ($110,857) |
+| Management analysts | $101,860 | Austin, Durham, Seattle | Durham NC ($97,595) |
 
 A few comparisons the tool makes easy:
 
 | Today | Moving to | Salary that matches | Change |
 |---|---|---|---|
-| $134,000 in Chicago | Austin | $113,103 | 15.6% less |
-| $140,000 in Austin | New York City | $193,075 | 37.9% more |
-| $100,000 in Chicago | Seattle | $99,450 | 0.5% less |
-| $97,550 in New York City | Sacramento | $85,154 | 12.7% less |
+| $134,000 in Chicago | Austin | $114,428 | 14.6% less |
+| $140,000 in Austin | New York City | $193,194 | 38.0% more |
+| $100,000 in Chicago | Seattle | $100,835 | 0.8% more |
+| $97,550 in New York City | Sacramento | $87,377 | 10.4% less |
 
-The Chicago to Austin software developer needs $113,103, which sits near the 33rd percentile of Austin software developer pay, so most local offers would beat it. Matched by rank instead, a Chicago developer earning the local median ($134,000, the 50th percentile) would expect about $133,737 in Austin, which is 16.2% more spending power. The Austin to New York move needs $193,075, around the 67th percentile in New York, because New York adds state tax, a city income tax and a cost of living index of 113.8.
+The Chicago to Austin software developer needs $114,428, which sits near the 34th percentile of Austin software developer pay, so most local offers would beat it. Matched by rank instead, a Chicago developer earning $134,000 (about the local median of $134,380) would expect about $133,737 in Austin, which is 14.9% more spending power. The Austin to New York move needs $193,194, around the 67th percentile in New York, because New York adds state tax, a city income tax and a cost of living index of 114.4.
 
 Buying is a different map. With 20% down at the 7.21% 30-year rate of December 3, 2026, mortgage and property tax on the typical home stay within 28% of the local median pay for software developers in 78% of metros with at least 1,000 of them, for data scientists in 60%, registered nurses in 58%, management analysts in 44% and accountants and auditors in 29%. The typical Austin home ($409,032) needs $117,719 of income; Seattle's ($712,034) needs $187,467.
 
 ![Buy a home](docs/home.png)
 
-For remote workers, keeping a $187,000 salary (the San Francisco median for software developers) while moving out of San Francisco raises spending power by 54% in McAllen, 46% in El Paso and 44% in Chattanooga among metros with at least 250,000 jobs.
+For remote workers, keeping a $187,000 salary (the San Francisco median for software developers) while moving out of San Francisco raises spending power by 55% in McAllen, 48% in El Paso and 43% in Chattanooga among metros with at least 250,000 jobs.
 
 ![Remote: keep my salary](docs/remote.png)
 
@@ -80,7 +80,7 @@ Only roughly, and not from local trends. [analysis/forecast](analysis/forecast) 
 
 **Same life, different city.** Take home pay in metro A divided by A's cost of living index is the spending power to match. The app searches for the gross salary in metro B whose take home pay, divided by B's index, is equal. Because the tax schedule is inverted numerically (bisection), differences in progressive state brackets and local taxes are part of the answer rather than an afterthought.
 
-**Cost of living.** BEA Regional Price Parities for 2024 (U.S. = 100) cover goods, rents, utilities and other services. BEA publishes them with a lag, so the default view moves the housing component forward: each metro's BEA rent parity is scaled by its Zillow Observed Rent Index growth since the 2024 average relative to U.S. rent growth, and the change enters the all items index with a housing weight of 0.18. That weight is not assumed. Regressing BEA's all items index on its four published components across all 387 metros (weights constrained to sum to one) gives 0.35 goods, 0.18 housing, 0.00 utilities and 0.46 other services. Relative rent growth is clipped to plus or minus 10% because a few small metros show Zillow jumps that look like sample changes, for example a 50% rise in Abilene, TX. The published BEA index is one click away.
+**Cost of living.** BEA Regional Price Parities for 2025 (U.S. = 100) cover goods, rents, utilities and other services. BEA publishes them with a lag, so the default view moves the housing component forward: each metro's BEA rent parity is scaled by its Zillow Observed Rent Index growth since the 2025 average relative to U.S. rent growth, and the change enters the all items index with a housing weight of 0.18. That weight is not assumed. Regressing BEA's all items index on its four published components across all 387 metros (weights constrained to sum to one) gives 0.45 goods, 0.18 housing, 0.00 utilities and 0.37 other services. Relative rent growth is clipped to plus or minus 10% because a few small metros show Zillow jumps that look like sample changes, for example a 34% rise in Abilene, TX since the 2025 average. The published BEA index is one click away.
 
 **Taxes (2026).**
 
@@ -158,7 +158,7 @@ Pay history and job projections come from `pipeline/build_history.py` (OEWS May 
 
 The migration figures come from `pipeline/build_migration.py`, which downloads the IRS and Census files, writes the analysis inputs and the app's `migration.csv`; `analysis/migration/migration.py` then rebuilds the tables and chart. IRS publishes a new year of migration data each spring.
 
-`manifest.json` records source vintages and SHA-256 hashes of the inputs. BEA's 2025 price parities are scheduled for December 10, 2026; tax parameters live in `src/wheretolive/data/taxes_2026.json` so a new year is a data change, not a code change.
+`manifest.json` records source vintages and SHA-256 hashes of the inputs. BEA publishes a new year of price parities each December (`RPP_YEAR` in `pipeline/build_dataset.py`); tax parameters live in `src/wheretolive/data/taxes_2026.json` so a new year is a data change, not a code change.
 
 ## Project layout
 
@@ -202,7 +202,7 @@ analysis/forecast/     can recent trends forecast a metro's pay? backtests, resu
 ## Sources
 
 * U.S. Bureau of Labor Statistics, Occupational Employment and Wage Statistics, May 2025 (and May 2021 to May 2024 for the pay history); Employment Projections 2025 to 2035, Table 1.2.
-* U.S. Bureau of Economic Analysis, Regional Price Parities by MSA, 2008 to 2024 (released February 19, 2026).
+* U.S. Bureau of Economic Analysis, Regional Price Parities by MSA, 2008 to 2025 (released December 10, 2026).
 * Zillow Research: Zillow Home Value Index and Zillow Observed Rent Index, metro level, through October 2026. Housing data provided by Zillow and used with attribution.
 * U.S. Census Bureau, 2024 Gazetteer files (metro coordinates); American Community Survey 2020 to 2024 5-year estimates, tables B25103 and B25077 (property tax).
 * IRS Statistics of Income, U.S. Population Migration Data, 2022 to 2023 and 2023 to 2024 (county files); U.S. Census Bureau delineation file list 1, July 2023.

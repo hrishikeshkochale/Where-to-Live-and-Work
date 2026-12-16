@@ -8,16 +8,16 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "pipeline"))
 
-from build_dataset import ZHVI_FILE, ZORI_FILE  # noqa: E402
+from build_dataset import RPP_YEAR, ZHVI_FILE, ZORI_FILE  # noqa: E402
 from refresh_zillow import refresh  # noqa: E402
 
 
-def fake_zillow(path: Path, value_2024: float, latest: float) -> None:
-    months = [f"2024-{m:02d}-28" for m in range(1, 13)] + ["2026-11-30"]
+def fake_zillow(path: Path, value_in_rpp_year: float, latest: float) -> None:
+    months = [f"{RPP_YEAR}-{m:02d}-28" for m in range(1, 13)] + ["2026-11-30"]
     rows = []
     for name, kind in [("United States", "country"), ("Austin, TX", "msa"), ("Chicago, IL", "msa")]:
         rows.append({"RegionID": 1, "SizeRank": 1, "RegionName": name, "RegionType": kind, "StateName": "",
-                     **{m: value_2024 for m in months[:-1]}, months[-1]: latest})
+                     **{m: value_in_rpp_year for m in months[:-1]}, months[-1]: latest})
     pd.DataFrame(rows).to_csv(path, index=False)
 
 

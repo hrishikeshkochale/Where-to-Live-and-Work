@@ -207,7 +207,7 @@ def build_parser() -> argparse.ArgumentParser:
                         help="filing status: single, or married filing jointly with one earner")
         sp.add_argument("--no-local", action="store_true", help="leave out city and county income taxes")
         sp.add_argument("--method", choices=["current", "bea"], default="current",
-                        help="cost index: BEA 2024 with rents updated by Zillow (current), or BEA 2024 as published")
+                        help="cost index: BEA price parities with rents updated by Zillow (current), or as published")
 
     c = sub.add_parser("compare", help="salary in one metro that matches your life in another")
     c.add_argument("--from", dest="origin", required=True)

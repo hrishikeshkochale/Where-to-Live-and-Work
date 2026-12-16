@@ -3,7 +3,7 @@
 Inputs (all public, see pipeline/download.py for the exact URLs):
   oesm25ma.zip   BLS OEWS May 2025, metropolitan area estimates
   oesm25nat.zip  BLS OEWS May 2025, national estimates
-  MARPP.zip      BEA Regional Price Parities by MSA, 2008 to 2024
+  MARPP.zip      BEA Regional Price Parities by MSA, 2008 to 2025
   Metro_zhvi_uc_sfrcondo_tier_0.33_0.67_sm_sa_month.csv   Zillow Home Value Index
   Metro_zori_uc_sfrcondomfr_sm_month.csv                  Zillow Observed Rent Index
   pipeline/cbsa_centroids.csv    Census 2024 Gazetteer CBSA internal points
@@ -33,7 +33,7 @@ import pandas as pd
 
 ZHVI_FILE = "Metro_zhvi_uc_sfrcondo_tier_0.33_0.67_sm_sa_month.csv"
 ZORI_FILE = "Metro_zori_uc_sfrcondomfr_sm_month.csv"
-RPP_YEAR = "2024"
+RPP_YEAR = "2025"
 
 # BLS title -> Zillow RegionName, for metros whose first principal city
 # differs between the 2023 OMB delineation (BLS) and Zillow's naming.
