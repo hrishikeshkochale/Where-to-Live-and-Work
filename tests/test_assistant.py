@@ -108,7 +108,8 @@ def test_requests_through_the_real_sdk():
     client = anthropic.Anthropic(api_key="test", http_client=httpx.Client(transport=httpx.MockTransport(handler)))
     ans = assistant.ask("What is rent like in Austin?", client=client)
     assert ans.text.startswith("Typical rent in Austin")
-    assert sent[0]["system"] == assistant.SYSTEM and sent[0]["tools"][0]["name"] == "compare_metros"
+    assert sent[0]["system"] == [{"type": "text", "text": assistant.SYSTEM, "cache_control": {"type": "ephemeral"}}]
+    assert sent[0]["tools"][0]["name"] == "compare_metros"
     assistant_turn, tool_turn = sent[1]["messages"][1], sent[1]["messages"][2]
     assert assistant_turn["content"][0]["type"] == "tool_use"
     assert tool_turn["content"][0]["tool_use_id"] == "toolu_1"

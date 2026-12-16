@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import sys
+import threading
+from datetime import date
 from pathlib import Path
 
 import pandas as pd
@@ -164,6 +166,38 @@ def outlook_chart(hist: pd.DataFrame | None, proj: forecast.Projection, place: s
                       paper_bgcolor="rgba(0,0,0,0)", legend=dict(orientation="h", y=1.12, x=0),
                       hovermode="closest")
     return fig
+
+
+def hosted_assistant() -> dict | None:
+    """Settings for answering with the host's key, from Streamlit secrets, or None when no key is set."""
+    try:
+        key = st.secrets.get("ANTHROPIC_API_KEY")
+        if not key:
+            return None
+        return {"key": key,
+                "model": st.secrets.get("ASSISTANT_MODEL", assistant.HOSTED_MODEL),
+                "per_visit": int(st.secrets.get("ASSISTANT_QUESTIONS_PER_VISIT", 10)),
+                "per_day": int(st.secrets.get("ASSISTANT_QUESTIONS_PER_DAY", 100))}
+    except Exception:  # no secrets file
+        return None
+
+
+@st.cache_resource
+def daily_usage() -> dict:
+    """Questions answered with the host's key today, shared by every visitor of this server process."""
+    return {"lock": threading.Lock(), "day": None, "count": 0}
+
+
+def take_hosted_question(per_day: int) -> bool:
+    u = daily_usage()
+    with u["lock"]:
+        today = date.today().isoformat()
+        if u["day"] != today:
+            u["day"], u["count"] = today, 0
+        if u["count"] >= per_day:
+            return False
+        u["count"] += 1
+        return True
 
 
 # Sidebar ---------------------------------------------------------------------------------------
@@ -459,17 +493,25 @@ with tab_home:
 with tab_ask:
     st.write("Ask about pay, taxes, prices, homes or a move in plain English. Claude answers by running this app's "
              "own calculations, so the figures match the other tabs.")
-    try:
-        hosted_key = st.secrets["ANTHROPIC_API_KEY"]
-    except Exception:  # no secrets file, or no key in it
-        hosted_key = None
-    k1, k2 = st.columns([2, 1])
-    api_key = hosted_key or k1.text_input(
-        "Your Anthropic API key", type="password",
-        help="Kept only for this browser session and sent only to Anthropic. Create one at console.anthropic.com.")
-    model = k2.selectbox("Model", list(assistant.MODELS), format_func=assistant.MODELS.get)
+    hosted = hosted_assistant()
+    key_help = "Kept only for this browser session and sent only to Anthropic. Create one at console.anthropic.com."
+    if hosted:
+        own_key = None
+        with st.expander("Use your own Anthropic API key instead (no question limit)"):
+            k1, k2 = st.columns([2, 1])
+            own_key = k1.text_input("Your Anthropic API key", type="password", help=key_help)
+            own_model = k2.selectbox("Model", list(assistant.MODELS), format_func=assistant.MODELS.get)
+        api_key = own_key or hosted["key"]
+        model = own_model if own_key else hosted["model"]
+        on_host = not own_key
+    else:
+        k1, k2 = st.columns([2, 1])
+        api_key = k1.text_input("Your Anthropic API key", type="password", help=key_help)
+        model = k2.selectbox("Model", list(assistant.MODELS), format_func=assistant.MODELS.get)
+        on_host = False
     st.session_state.setdefault("chat", [])
     st.session_state.setdefault("chat_api", [])
+    st.session_state.setdefault("hosted_asked", 0)
     for msg in st.session_state["chat"]:
         with st.chat_message(msg["role"]):
             st.markdown(msg["text"].replace("$", "\\$"))
@@ -481,8 +523,24 @@ with tab_ask:
                              disabled=not api_key)
     if not api_key:
         st.caption("Paste an API key above to start. Each question costs a few cents of your Anthropic credit.")
+    elif on_host:
+        left = max(hosted["per_visit"] - st.session_state["hosted_asked"], 0)
+        st.caption(f"Free to try: {left} of {hosted['per_visit']} questions left this visit. Answers use "
+                   f"{assistant.MODELS.get(model, model).split(' (')[0]}.")
     if question:
         st.session_state["chat"].append({"role": "user", "text": question})
+        refusal = None
+        if on_host and st.session_state["hosted_asked"] >= hosted["per_visit"]:
+            refusal = (f"That is the {hosted['per_visit']} free questions for this visit. To keep going, add your own "
+                       "Anthropic API key above.")
+        elif on_host and not take_hosted_question(hosted["per_day"]):
+            refusal = ("The free questions for today have run out. Try again tomorrow, or add your own Anthropic API "
+                       "key above.")
+        if refusal:
+            st.session_state["chat"].append({"role": "assistant", "text": refusal})
+            st.rerun()
+        if on_host:
+            st.session_state["hosted_asked"] += 1
         with st.spinner("Working it out"):
             try:
                 ans = assistant.ask(question, api_key, history=st.session_state["chat_api"], model=model)
