@@ -114,3 +114,13 @@ def test_requests_through_the_real_sdk():
     assert assistant_turn["content"][0]["type"] == "tool_use"
     assert tool_turn["content"][0]["tool_use_id"] == "toolu_1"
     assert json.loads(tool_turn["content"][0]["content"])["metro"].startswith("Austin")
+
+
+def test_local_tax_is_reported_as_included():
+    out = json.loads(assistant.run_tool("compare_metros", {"salary": 134000, "from_metro": "Chicago",
+                                                           "to_metro": "New York"}))
+    assert out["today"]["local_tax_note"] == "included: no city or county income tax applies in this metro"
+    assert out["move"]["local_tax_note"].startswith("included: New York City income tax of $")
+    profile = json.loads(assistant.run_tool("metro_profile", {"metro": "Austin"}))
+    assert profile["taxes_on_salary"]["local_tax_note"].startswith("included: no city or county")
+    assert "never that it was left out" in assistant.SYSTEM

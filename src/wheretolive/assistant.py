@@ -35,7 +35,8 @@ and home values, IRS migration for 2022 to 2024, a backtested pay outlook and BL
 Rules:
 - Use tools for every figure. Never estimate pay, taxes, prices or rankings yourself.
 - When the user names a city, pass it to the tools as written; they resolve it to a metro. Say which metro you used.
-- Assume a single filer with one income and local taxes included unless the user says otherwise.
+- Assume a single filer with one income unless the user says otherwise. City and county income taxes are always \
+included: when a tool reports none for a metro, say the metro has no local income tax, never that it was left out.
 - Be brief: lead with the answer, then two to four supporting numbers. Plain sentences, no tables unless asked.
 - Say what the model leaves out when it matters (for example a second earner, itemized deductions, or that BLS \
 medians describe all experience levels).
@@ -121,6 +122,12 @@ def _rows(df: pd.DataFrame, cols: dict[str, str], top: int) -> list[dict]:
     return [{label: _clean(r[c]) for c, label in cols.items()} for _, r in df.head(top).iterrows()]
 
 
+def _local_tax_note(place: str | None, amount: float) -> str:
+    if place:
+        return f"included: {place} income tax of ${amount:,.0f}"
+    return "included: no city or county income tax applies in this metro"
+
+
 def _occupation(query: str | None) -> tuple[str, str] | None:
     if not query:
         return None
@@ -138,6 +145,7 @@ def compare_metros(salary: float, from_metro: str, to_metro: str, occupation: st
                 "cost_of_living_index": _clean(s.price_index), "federal_tax": _clean(s.tax.federal),
                 "social_security_medicare": _clean(s.tax.fica), "state_tax": _clean(s.tax.state),
                 "local_tax": _clean(s.tax.local), "local_tax_place": s.local_place,
+                "local_tax_note": _local_tax_note(s.local_place, s.tax.local),
                 "take_home": _clean(s.tax.take_home), "take_home_in_us_prices": _clean(s.real_take_home)}
 
     out = {"today": side(c.origin), "move": side(c.destination), "salary_change": _clean(c.salary_change)}
@@ -196,7 +204,9 @@ def metro_profile(metro: str, salary: float = 100_000, occupation: str | None = 
            "net_migration_per_year_2022_2024": _clean(m["net_migration_rate"]),
            "taxes_on_salary": {"salary": _clean(salary), "federal": _clean(same.tax.federal),
                                "social_security_medicare": _clean(same.tax.fica), "state": _clean(same.tax.state),
-                               "local": _clean(same.tax.local), "take_home": _clean(same.tax.take_home)}}
+                               "local": _clean(same.tax.local),
+                               "local_tax_note": _local_tax_note(same.local_place, same.tax.local),
+                               "take_home": _clean(same.tax.take_home)}}
     home = compare.home_cost(cbsa)
     if home is not None:
         out["buying_typical_home"] = {"rate": _clean(home.rate), "down_payment_share": 0.2,
